@@ -50,6 +50,12 @@ def public_mapping():
                        "experiments/02-openai-compatible-adapter/openai_compatible.py"})
     # Re-export uses the canonical README/LICENSE fallback below. Keeping their
     # build-source copies under demo/ would give README links the wrong base.
+    result.update({
+        "TRY_RAG.html": PROJECT + "demo/TRY_RAG.html",
+        "tools/check_lite_demo.py": "tools/check_lite_demo.py",
+        ".github/workflows/quality.yml": "tools/rag_quality.yml",
+        "CHANGELOG.md": PROJECT + "demo/PUBLIC_CHANGELOG.md",
+    })
     return result
 
 

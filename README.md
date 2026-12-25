@@ -1,12 +1,18 @@
 # 岗位需求 RAG 分析助手
 
-**v0.3.0-preview.1　同一份岗位摘要里，出现三个技术词，就等于三项都必需吗？**
+**v0.3.0-preview.2　同一份岗位摘要里，出现三个技术词，就等于三项都必需吗？**
 
 这个预览版把用户问题和岗位原文分开解析。先识别要找的岗位及条件，再逐条核对每个词的原文、限定和职责，避免把不同岗位的要求拼在一起。
 
-[下载预览版 ZIP](https://github.com/mxr091/rag-project/archive/refs/tags/v0.3.0-preview.1.zip) · [稳定版与版本对照](https://github.com/mxr091/rag-project) · [评测和失败案例](docs/CONDITION_COMPARISON_VALIDATION.md) · [运行自己的数据](#用自己的资料运行)
+[下载预览版 ZIP](https://github.com/mxr091/rag-project/archive/refs/tags/v0.3.0-preview.2.zip) · [稳定版与版本对照](https://github.com/mxr091/rag-project) · [评测和失败案例](docs/CONDITION_COMPARISON_VALIDATION.md) · [运行自己的数据](#用自己的资料运行)
 
 ## 30 秒体验
+
+[下载交互页](https://github.com/mxr091/rag-project/releases/download/v0.3.0-preview.2/TRY_RAG.html) · [版本说明与校验值](https://github.com/mxr091/rag-project/releases/tag/v0.3.0-preview.2) · [![RAG checks](https://github.com/mxr091/rag-project/actions/workflows/quality.yml/badge.svg?branch=preview%2Frag-2026-12)](https://github.com/mxr091/rag-project/actions/workflows/quality.yml)
+
+**自己输入问题**　下载并双击 `TRY_RAG.html`。输入「RAG 加分」查看命中栏，改成「深圳 RAG 加分」看城市筛选如何影响结果。选择「查看全部」可以核对九份合成岗位。体验页只做本地 BM25 词法排序、按栏筛选和原文摘录。
+
+**对照固定回放**
 
 解压后双击 `OPEN_DEMO.html`，选择 **加分与必需，分开核对**。先看处理结果，再切到证据来源。无需模型、密钥或服务器。
 
@@ -166,6 +172,8 @@ python run_live_web_scenarios.py \
 2026-09-26 的一次真实环境验收中，三个 RAG 场景生成了完整带引答案，一个复杂 Top-5 比较因输出达到上限而安全失败；确定性市场统计没有模型 usage。完整过程、费用口径和未验证边界见 [真实场景验收记录](docs/LIVE_WEB_VALIDATION_2026-09-26.md)。这不是开放世界准确率、并发、生产 SLO 或长期费用证明。
 
 ## 测试与净室验证
+
+[持续集成](.github/workflows/quality.yml)在推送和拉取请求时执行公开测试、导出校验与解压验证。安装 Python 3.12 与 Node.js 22 后，可在仓库根目录执行 `python tools/check_lite_demo.py` 对照前端与 Python 的排序、分数和筛选行为。直接打开体验页无需安装这些工具。
 
 在项目目录运行公开包单元测试。净室校验还会导入工作流与 PDF 入口，先安装对应的依赖。
 
