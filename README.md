@@ -1,23 +1,46 @@
 # 岗位需求 RAG 分析助手
 
-**稳定版 v0.2.1**　保留原有问答功能，修复 Git 换行转换造成的回放校验问题。
+**从一条招聘要求回到原文。** 用 Python 和 FastAPI 查询岗位摘要、统计技能出现频次，并在没有匹配证据时拒答。另提供可保存的评估记录和原生 PDF 证据问答。
 
-[试用 v0.3.0-preview.1](https://github.com/mxr091/rag-project/tree/v0.3.0-preview.1) · [下载预览版 ZIP](https://github.com/mxr091/rag-project/archive/refs/tags/v0.3.0-preview.1.zip) · [查看评测与局限](https://github.com/mxr091/rag-project/blob/v0.3.0-preview.1/docs/CONDITION_COMPARISON_VALIDATION.md)
-
-预览版增加意图分流与同岗三项核对，可以回查哪些技能是必需、择一或加分项。当前预览版已完成离线回归，尚未通过独立质量验收。
-
-一个证据优先、可评测、会在证据不足时拒答的 Python RAG 项目。它覆盖岗位数据导入、BM25 / 向量 / 混合检索、Cross-Encoder 重排、真实模型回答、引用校验、评测后端，以及原生 PDF 证据问答。
-
-公开包采用“离线回放 + 自备数据的真实链路”两层交付：可以先零配置查看结果，再决定是否安装模型依赖和调用自己的付费 API。
+[下载稳定版 v0.2.1](https://github.com/mxr091/rag-project/archive/refs/tags/v0.2.1.zip) · [看预览版的条件核对](https://github.com/mxr091/rag-project/tree/preview/rag-2026-12) · [运行自己的数据](#用自己的资料运行) · [测试与净室验证](#测试与净室验证)
 
 ## 30 秒体验
 
-下载并解压后，直接用浏览器打开根目录的 [OPEN_DEMO.html](OPEN_DEMO.html)。
+解压后双击根目录的 `OPEN_DEMO.html`。无需安装依赖、启动服务或配置密钥。先选 **岗位要求，有据可查**，再点 **证据来源**。切到 **没有匹配，就明确拒答**，观察筛选条件如何改变结果。
 
-- 无需安装 Python、无需服务器、无需 API Key。
-- 可以查看四个固定案例、来源摘录和执行步骤。
-- 前三个案例由本机代码实际执行后保存；PDF 案例来自一条历史真实模型记录。
-- 这是固定回放，不接受任意新问题，也不代表岗位当前仍开放。
+| 演示中的问题 | 页面给出的结果 | 能据此判断什么 |
+|---|---|---|
+| 这两条岗位摘要中，哪些内容涉及 RAG 和 Agent？ | 两段带编号的职责摘录 | 哪份摘要支持哪段话 |
+| 在这两条摘要中，只看广州的 RAG / Agent 岗位。 | 资料中没有足够证据。 | 这两条里没有匹配项，无法推断广州市场没有需求 |
+
+另外两例展示评估记录复查和 PDF 页码溯源。[查看回放数据](projects/research_assistant/demo/replay.json)。岗位示例来自关键词检索与本地摘录，PDF 示例来自一次历史模型记录。回放是固定结果，实时提问需要自备数据。
+
+### 选哪个版本
+
+| 版本 | 适合看什么 | 验证范围 |
+|---|---|---|
+| [稳定版 v0.2.1](https://github.com/mxr091/rag-project/tree/v0.2.1) | 四个回放案例、RAG 问答和市场统计 | 本地回放及自备数据入口。此版本修复了 Git 换行与再导出问题 |
+| [下载预览版 v0.3.0-preview.1](https://github.com/mxr091/rag-project/archive/refs/tags/v0.3.0-preview.1.zip) | 多一个合成案例，展示如何区分必需、择一和加分 | 已知问题已回归，预览版仍待新题验收。[查看失败案例与评测边界](https://github.com/mxr091/rag-project/blob/v0.3.0-preview.1/docs/CONDITION_COMPARISON_VALIDATION.md) |
+
+## 一次请求怎样走到答案
+
+```mermaid
+flowchart TD
+    Q["问题与元数据筛选"] --> A{"用户要看什么？"}
+    A -->|技能频次| M["遍历合格样本，保留分母与代表来源"]
+    A -->|具体岗位| S["BM25 词法、向量或 RRF 混合检索"]
+    S --> K["可选重排，保留 Top-K"]
+    K --> E{"有可用证据？"}
+    E -->|没有| X["拒答并保留原因"]
+    E -->|有| G["原文摘录或模型回答"]
+    G --> C{"引用检查通过？"}
+    C -->|通过| R["返回回答与来源"]
+    C -->|失败| X
+```
+
+统计覆盖符合筛选与统计口径的样本。检索只取与问题相关的候选，不能拿前三条来估算全库占比。重排也只能调整已召回候选的顺序。
+
+**读代码**　[请求与响应](projects/research_assistant/api.py) → [统计分流](projects/research_assistant/market_analysis.py) → [召回与融合](projects/research_assistant/retrieval_pipeline.py) → [可选重排](projects/research_assistant/reranker.py) → [回答与引用检查](projects/research_assistant/grounded_service.py)
 
 ## 项目亮点
 
@@ -32,21 +55,13 @@
 | 持久化后端 | SQLAlchemy、迁移、幂等重放、乐观锁复查 | 演示使用 SQLite；不能冒充 PostgreSQL 生产验证 |
 | PDF 证据问答 | 页码、坐标、范围检索、原文数值检查 | 不含扫描 OCR、通用图形理解或跨页表格合并 |
 
-核心回答链路：
-
-```text
-问题 -> BM25 / BGE -> RRF -> Cross-Encoder ReRank
-     -> 证据上下文 -> OpenAI-compatible 模型 -> 引用与截断检查
-     -> 带来源回答 / 安全拒答
-```
-
 ## 代码位置
 
 主要源码位于 `projects/research_assistant/`：
 
 | 入口 | 用途 |
 |---|---|
-| `personal_live_web.py` | 启动最新的本地真实网页链路 |
+| `personal_live_web.py` | 启动本版本的本地网页链路 |
 | `personal_live_cli.py` | 在终端中连续提问，复用已加载模型 |
 | `run_live_web_scenarios.py` | 显式付费确认后的受控真实场景验收 |
 | `cli.py` | 词法、向量、混合和重排策略的通用命令行 |
