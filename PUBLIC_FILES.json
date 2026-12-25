@@ -2,6 +2,10 @@
   "schema_version": 1,
   "scope": "selected code, local replay, and opt-in live entrypoints; no original dataset, credentials, model cache, or git history",
   "files": {
+    ".gitattributes": {
+      "sha256": "705fd4d6451a31d36b3df7de96f83f30ac976c9b4a6d1e51671d8e2f33e2d0da",
+      "bytes": 8
+    },
     ".gitignore": {
       "sha256": "4755e3a51ae4fa3e75ea816f91a3a48a4dd78fbf3b0f7c86be140cd59a90fa4f",
       "bytes": 120
@@ -15,8 +19,8 @@
       "bytes": 21816
     },
     "README.md": {
-      "sha256": "dfa8ffd37a64d9fc3baccdd86208be0f44fef1b68083780be2f02cdc6cb00ea3",
-      "bytes": 8413
+      "sha256": "2447399b901c491ef8fa469f39974779bb5cf9d8e0936cd9653279f761a607ba",
+      "bytes": 9019
     },
     "START_LIVE_RAG_WEB.cmd": {
       "sha256": "eab02239f0accfeb6bc1f1e2e83ca8bbe850b4fd877b276938efc98c63a9c7df",
@@ -77,14 +81,6 @@
     "projects/research_assistant/cli.py": {
       "sha256": "c69923da1fc46370d1b94e9c1224d3d199c42981bcb9bfee14042b95fa50d8b7",
       "bytes": 3988
-    },
-    "projects/research_assistant/demo/LICENSE_CODE.txt": {
-      "sha256": "6b312b000fb015a818bb85848677007c618f761bc2f2a87d4823e2ca62847723",
-      "bytes": 1092
-    },
-    "projects/research_assistant/demo/PUBLIC_README.md": {
-      "sha256": "dfa8ffd37a64d9fc3baccdd86208be0f44fef1b68083780be2f02cdc6cb00ea3",
-      "bytes": 8413
     },
     "projects/research_assistant/demo/README.md": {
       "sha256": "4c1c1ce86f10d65a67d5556ea3e9bcd356bf460ff9940f15d3d1f8c09cd09d2c",
@@ -307,8 +303,8 @@
       "bytes": 11763
     },
     "tools/export_replay_project.py": {
-      "sha256": "b2935be4899129fc1043c0378186122f460bc7d5c1fb564222c3daa3dfa87049",
-      "bytes": 7481
+      "sha256": "0c601198bb6fa19102dd344be75a69b6ab1b045cc391eb804b5806184cad753c",
+      "bytes": 7377
     },
     "tools/validate_replay_export.py": {
       "sha256": "125c13475acb7f6b2158035114e431be56ca32d25f7ea2734887e44100aefbcb",

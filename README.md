@@ -1,5 +1,11 @@
 # 岗位需求 RAG 分析助手
 
+**稳定版 v0.2.1**　保留原有问答功能，修复 Git 换行转换造成的回放校验问题。
+
+[试用 v0.3.0-preview.1](https://github.com/mxr091/rag-project/tree/v0.3.0-preview.1) · [下载预览版 ZIP](https://github.com/mxr091/rag-project/archive/refs/tags/v0.3.0-preview.1.zip) · [查看评测与局限](https://github.com/mxr091/rag-project/blob/v0.3.0-preview.1/docs/CONDITION_COMPARISON_VALIDATION.md)
+
+预览版增加意图分流与同岗三项核对，可以回查哪些技能是必需、择一或加分项。当前预览版已完成离线回归，尚未通过独立质量验收。
+
 一个证据优先、可评测、会在证据不足时拒答的 Python RAG 项目。它覆盖岗位数据导入、BM25 / 向量 / 混合检索、Cross-Encoder 重排、真实模型回答、引用校验、评测后端，以及原生 PDF 证据问答。
 
 公开包采用“离线回放 + 自备数据的真实链路”两层交付：可以先零配置查看结果，再决定是否安装模型依赖和调用自己的付费 API。

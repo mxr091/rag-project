@@ -43,9 +43,6 @@ def public_mapping():
                    "experiments/01-minimal-agent/agent_loop.py": "experiments/01-minimal-agent/agent_loop.py",
                    "experiments/02-openai-compatible-adapter/openai_compatible.py":
                        "experiments/02-openai-compatible-adapter/openai_compatible.py"})
-    # Retain source docs so the exported checkout can produce another export.
-    result.update({PROJECT + "demo/" + name: PROJECT + "demo/" + name
-                   for name in ["PUBLIC_README.md", "LICENSE_CODE.txt"]})
     return result
 
 
@@ -72,6 +69,8 @@ def export_project(destination, source_root=ROOT):
     contents = {}
     for relative, origin in mapping.items():
         path = source_root / origin
+        if not path.exists():
+            path = source_root / relative
         if path.is_symlink() or not path.resolve().is_relative_to(source_root):
             raise ValueError("source must be an ordinary file inside the project")
         scan_file(path)
@@ -88,6 +87,7 @@ def export_project(destination, source_root=ROOT):
     for name, expected in replay["code_sha256"].items():
         if sha256(contents[PROJECT + name]).hexdigest() != expected:
             raise ValueError("recorded source changed; regenerate the replay first")
+    contents[".gitattributes"] = b"* -text\n"
     contents[".gitignore"] = (
         b".venv/\n__pycache__/\n*.py[cod]\n.env\n.env.*\n!.env.example\n"
         b"data/local/\ndata/raw/\ndata/processed/\ndata/index/\nlogs/\noutput/\n"
