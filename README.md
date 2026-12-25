@@ -2,9 +2,15 @@
 
 **从一条招聘要求回到原文。** 用 Python 和 FastAPI 查询岗位摘要、统计技能出现频次，并在没有匹配证据时拒答。另提供可保存的评估记录和原生 PDF 证据问答。
 
-[下载稳定版 v0.2.1](https://github.com/mxr091/rag-project/archive/refs/tags/v0.2.1.zip) · [看预览版的条件核对](https://github.com/mxr091/rag-project/tree/preview/rag-2026-12) · [运行自己的数据](#用自己的资料运行) · [测试与净室验证](#测试与净室验证)
+[下载稳定版 v0.2.2](https://github.com/mxr091/rag-project/archive/refs/tags/v0.2.2.zip) · [看预览版的条件核对](https://github.com/mxr091/rag-project/tree/preview/rag-2026-12) · [运行自己的数据](#用自己的资料运行) · [测试与净室验证](#测试与净室验证)
 
 ## 30 秒体验
+
+[下载交互页](https://github.com/mxr091/rag-project/releases/download/v0.2.2/TRY_RAG.html) · [版本说明与校验值](https://github.com/mxr091/rag-project/releases/tag/v0.2.2) · [![RAG checks](https://github.com/mxr091/rag-project/actions/workflows/quality.yml/badge.svg?branch=main)](https://github.com/mxr091/rag-project/actions/workflows/quality.yml)
+
+**自己输入问题**　下载并双击 `TRY_RAG.html`。输入「RAG 加分」查看命中栏，改成「深圳 RAG 加分」看城市筛选如何影响结果。选择「查看全部」可以核对九份合成岗位。体验页只做本地 BM25 词法排序、按栏筛选和原文摘录。
+
+**对照固定回放**
 
 解压后双击根目录的 `OPEN_DEMO.html`。无需安装依赖、启动服务或配置密钥。先选 **岗位要求，有据可查**，再点 **证据来源**。切到 **没有匹配，就明确拒答**，观察筛选条件如何改变结果。
 
@@ -19,8 +25,8 @@
 
 | 版本 | 适合看什么 | 验证范围 |
 |---|---|---|
-| [稳定版 v0.2.1](https://github.com/mxr091/rag-project/tree/v0.2.1) | 四个回放案例、RAG 问答和市场统计 | 本地回放及自备数据入口。此版本修复了 Git 换行与再导出问题 |
-| [下载预览版 v0.3.0-preview.1](https://github.com/mxr091/rag-project/archive/refs/tags/v0.3.0-preview.1.zip) | 多一个合成案例，展示如何区分必需、择一和加分 | 已知问题已回归，预览版仍待新题验收。[查看失败案例与评测边界](https://github.com/mxr091/rag-project/blob/v0.3.0-preview.1/docs/CONDITION_COMPARISON_VALIDATION.md) |
+| [稳定版 v0.2.2](https://github.com/mxr091/rag-project/tree/v0.2.2) | 四个回放案例、RAG 问答和市场统计 | 本地回放及自备数据入口。新增可输入问题的独立体验页 |
+| [下载预览版 v0.3.0-preview.2](https://github.com/mxr091/rag-project/archive/refs/tags/v0.3.0-preview.2.zip) | 多一个合成案例，展示如何区分必需、择一和加分 | 已知问题已回归，预览版仍待新题验收。[查看失败案例与评测边界](https://github.com/mxr091/rag-project/blob/v0.3.0-preview.2/docs/CONDITION_COMPARISON_VALIDATION.md) |
 
 ## 一次请求怎样走到答案
 
@@ -161,6 +167,8 @@ python run_live_web_scenarios.py \
 2026-09-26 的一次真实环境验收中，三个 RAG 场景生成了完整带引答案，一个复杂 Top-5 比较因输出达到上限而安全失败；确定性市场统计没有模型 usage。完整过程、费用口径和未验证边界见 [真实场景验收记录](docs/LIVE_WEB_VALIDATION_2026-09-26.md)。这不是开放世界准确率、并发、生产 SLO 或长期费用证明。
 
 ## 测试与净室验证
+
+[持续集成](.github/workflows/quality.yml)在推送和拉取请求时执行公开测试、导出校验与解压验证。安装 Python 3.12 与 Node.js 22 后，可在仓库根目录执行 `python tools/check_lite_demo.py` 对照前端与 Python 的排序、分数和筛选行为。直接打开体验页无需安装这些工具。
 
 在项目目录运行公开包单元测试：
 

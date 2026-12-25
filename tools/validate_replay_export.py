@@ -31,7 +31,17 @@ def validate(archive: Path):
     for path in checkout.rglob("*.py"):
         ast.parse(path.read_text(encoding="utf-8"), filename=path.name)
     links = re.findall(r"\]\(([^)]+)\)", (checkout / "README.md").read_text(encoding="utf-8"))
-    assert all((checkout / link).exists() for link in links if not link.startswith("https:"))
+    for link in links:
+        if link.startswith("https:"):
+            continue
+        if link.startswith("#"):
+            heading = "## " + link[1:].replace("-", " ")
+            if heading not in (checkout / "README.md").read_text(encoding="utf-8").splitlines():
+                raise ValueError("missing README heading: " + link)
+            continue
+        path = (checkout / link.split("#", 1)[0]).resolve()
+        if not path.is_relative_to(checkout.resolve()) or not path.exists():
+            raise ValueError("missing or escaping README link: " + link)
     environment = os.environ.copy()
     isolated_temp = scratch / "temp"
     isolated_temp.mkdir()

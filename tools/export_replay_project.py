@@ -43,6 +43,12 @@ def public_mapping():
                    "experiments/01-minimal-agent/agent_loop.py": "experiments/01-minimal-agent/agent_loop.py",
                    "experiments/02-openai-compatible-adapter/openai_compatible.py":
                        "experiments/02-openai-compatible-adapter/openai_compatible.py"})
+    result.update({
+        "TRY_RAG.html": PROJECT + "demo/TRY_RAG.html",
+        "tools/check_lite_demo.py": "tools/check_lite_demo.py",
+        ".github/workflows/quality.yml": "tools/rag_quality.yml",
+        "CHANGELOG.md": PROJECT + "demo/PUBLIC_CHANGELOG.md",
+    })
     return result
 
 

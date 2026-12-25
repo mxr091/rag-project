@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>岗位证据检索 · 本地体验</title>
+<style>
+:root{--ink:#122e36;--muted:#536b70;--paper:#fff;--line:#d9e3df;--brand:#006858;--mint:#e4f4ec;--amber:#954b11}
+*{box-sizing:border-box}
+body{margin:0;background:#f2f5f1;color:var(--ink);font:15px/1.65 "Microsoft YaHei","PingFang SC",system-ui,sans-serif}
+main{max-width:1136px;margin:auto;padding:0 28px 24px}
+nav,.row,.title,.pills,.actions,.entry,footer{display:flex;align-items:center;gap:10px}
+nav{height:78px;justify-content:space-between}nav b{font-size:17px;letter-spacing:.02em}
+.logo{display:grid;place-items:center;background:var(--brand);padding:8px;border-radius:10px}
+svg{display:block;flex:none}button,input,select{font:inherit;color:inherit}
+button,select,summary{cursor:pointer}button{border:none;background:transparent;padding:0;text-align:left}
+button:hover{color:#005b50}button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #dc8e34;outline-offset:3px}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(24px,3vw,32px);font-weight:650;letter-spacing:.01em;line-height:1.4}
+h2{font-size:18px;font-weight:650}small,.small{font-size:13px;color:var(--muted)}
+.hero{background:#123d41;border-radius:20px;padding:28px 32px 24px;color:white;position:relative;overflow:hidden}
+.hero:before{content:"";position:absolute;right:-130px;top:-285px;width:525px;height:525px;border:1px solid #386060;border-radius:50%;box-shadow:0 0 0 36px #123d41,0 0 0 37px #2c5457,0 0 0 72px #123d41,0 0 0 73px #2b5256;pointer-events:none}
+.hero>*{position:relative}.hero p{color:#cee1dc;font-size:14px;margin:6px 0 18px}
+.entry{background:white;border-radius:12px;padding:7px 7px 7px 16px;min-width:0;color:var(--ink)}
+input{min-width:0;flex:1;border:0;padding:8px 3px;font-size:16px}
+select{background:white;border:none;border-left:1px solid var(--line);padding:5px 10px}
+.go{background:#92e7bb;color:#0f3e33;font-weight:700;border-radius:8px;padding:10px 24px}
+.go:hover{background:#a7f3cd}
+.pills{flex-wrap:wrap;margin-top:15px;font-size:13px;color:#c4d9d5}
+.pills button{background:#255055;color:white;border:1px solid #42676a;border-radius:24px;padding:4px 13px}
+.pills button:hover{background:#3a6867}
+.pills button.current{color:#acffd3;border-color:#87caaf}
+.title{justify-content:space-between;gap:12px;margin:22px 0 12px;flex-wrap:wrap}
+#count,.badge,.index,.state{display:inline-flex;align-items:center;justify-content:center;border-radius:6px;color:var(--brand);background:var(--mint);font-size:13px;padding:3px 9px;font-weight:600}
+.state{gap:7px;background:transparent;font-weight:500}.state:before{content:"";height:7px;width:7px;border-radius:50%;background:#168161}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.96fr);gap:18px;align-items:start}
+#items{display:grid;gap:10px}.hit,.panel,.none{background:var(--paper);border:1px solid var(--line);border-radius:14px}
+.hit{display:block;width:100%;padding:17px 19px;transition:border-color .12s,background .12s}
+.hit:hover{border-color:#68a597}.hit[aria-pressed=true]{border-color:#108872;box-shadow:inset 0 0 0 1px #108872;background:#f9fffb}
+.hit .top{display:flex;align-items:center;gap:9px;justify-content:space-between}
+.hit strong{font-size:16px;line-height:1.4}.hit .line{display:block;margin:7px 0;font-size:14px}
+.hit .ref{display:block;font:12px/1.6 Consolas,monospace;letter-spacing:.03em;color:var(--muted)}
+.rank{color:var(--brand);font-weight:700;margin-right:8px}.index{font:12px Consolas,monospace;background:#eff3f1;color:var(--muted);white-space:nowrap}
+.panel,.none{padding:20px 22px}.panel{border-top:3px solid #1f7262}
+.panel h3{font-size:19px;margin:10px 0 2px}
+.panel .source{display:flex;justify-content:space-between;align-items:center}.source small{font-family:Consolas,monospace}
+.lineage{border-top:1px solid var(--line);margin-top:16px;padding-top:13px}.field{display:grid;grid-template-columns:64px 1fr;gap:10px;padding:6px 0}
+.field b{font-size:13px;color:var(--muted);padding-top:2px}.field p{font-size:14px}
+mark{color:#075642;background:#c9f3db;padding:1px 2px;border-radius:3px;font-weight:600}
+details{border-top:1px solid var(--line);padding-top:12px;margin-top:14px;font-size:13px}
+details p{margin-top:6px;color:var(--muted)}summary{font-weight:600;color:#215950}
+.none h3{color:var(--amber);margin-bottom:10px}.none button,footer button{color:var(--brand);text-decoration:underline;text-underline-offset:4px}
+.none button{margin-top:14px}footer{justify-content:space-between;flex-wrap:wrap;color:var(--muted);font-size:13px;margin-top:22px}
+#status{color:var(--muted);font-size:14px;margin-bottom:12px;overflow-wrap:anywhere}
+[hidden]{display:none!important}
+@media(max-width:780px){.grid{grid-template-columns:1fr}main{padding:0 15px 24px}.hero{padding:21px 17px}nav{height:64px}nav b{font-size:15px}.row{gap:7px}.state{padding:0;font-size:12px}.pills{gap:7px}.pills button{padding:4px 10px}.entry{flex-wrap:wrap;padding:9px 12px}.entry input{flex-basis:79%;font-size:15px}.entry select{border:0;padding:5px}.go{margin-left:auto;padding:8px 20px}.hit{padding:14px}.panel{padding:15px}.title{margin:18px 0 8px}.hero p{font-size:13px}.index{font-size:11px}.actions{flex-wrap:wrap}}
+</style>
+</head>
+<body><main>
+<nav aria-label="体验版信息"><div class="row"><span class="logo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2 7 10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5"/></svg></span><b>岗位证据检索</b></div><span class="state">本地运行 · 无需密钥</span></nav>
+<section class="hero">
+<h1>哪些岗位提到了这项技能？</h1>
+<p>在 9 份合成岗位中搜索，点击结果核对原文。多个技术词默认需要出现在同一岗位。</p>
+<form id="form" class="entry">
+<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#436565" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+<input id="q" type="search" maxlength="180" autocomplete="off" aria-label="输入问题或关键词" value="哪些岗位提到了 RAG 和 Python？" placeholder="例如 Python、智能体、检索评测">
+<select id="city" aria-label="筛选城市"><option value="">全部城市</option><option>深圳</option><option>广州</option><option>上海</option></select>
+<button class="go" type="submit">检索证据</button>
+</form>
+<div id="samples" class="pills"><span>试一试</span></div>
+</section>
+<div class="title"><div class="row"><h2 id="head">检索结果</h2><span id="count"></span></div><span class="small" id="meta"></span></div>
+<p role="status" id="status" aria-live="polite"></p>
+<div class="grid"><div id="items" aria-label="候选与摘录"></div><aside class="panel" id="detail" aria-label="来源原文" tabindex="-1"></aside></div>
+<footer><span>BM25 词法检索 · 原文摘录 · 所有岗位均为虚构教学样本</span><button type="button" id="reset">恢复示例</button></footer>
+<details id="about"><summary>这套检索能回答什么？</summary>
+<p>支持用技能名、岗位短语和城市找原文。默认查“提及”，输入“明确要求 Python”等问题时，只检查合成样本的必需栏。最多展示前 3 条，编号可回查。点击“查看全部”可浏览 9 条原始样本。</p>
+<p>排序在浏览器本地计算。与项目 Python 词法基线使用同样的分词、逆文档频率和长度归一化公式。城市筛选和技能校验不改变全库词频。这里不使用向量、生成模型、联网请求或预存答案。自由输入会按关键词处理，无法判断全部自然语言条件、薪资、年限、是否在招或任意多轮语境。</p>
+</details>
+<noscript>请在浏览器中启用 JavaScript 后打开本地文件。</noscript>
+<script id="engine">
+
+"use strict";
+const fields = [["title","岗位"],["need","必需"],["plus","加分"],["duty","职责"]];
+const jobs = [
+ ["S01","深圳","知识库应用工程师","Python、RAG、SQL","向量检索","用 FastAPI 提供知识库检索与引用接口。"],
+ ["S02","广州","AI 应用工程师","Python、FastAPI","RAG、智能体","完成文档解析、切分和索引。"],
+ ["S03","上海","检索算法工程师","Python、向量检索、RAG","BM25","对比混合检索与重排，建设评测集。"],
+ ["S04","深圳","智能体开发工程师","Python、Agent、工具调用","MCP","维护智能体的会话状态，记录调用失败。"],
+ ["S05","广州","数据分析工程师","SQL、数据分析","Python","设计业务指标，维护数据质量报表。"],
+ ["S06","上海","推理平台工程师","模型部署、Docker、Linux","GPU","监控大模型推理的延迟与成本。"],
+ ["S07","深圳","搜索后端工程师","Java、BM25","向量检索","开发搜索接口，分析召回不足的查询。"],
+ ["S08","广州","知识库评测工程师","RAG、检索评测","SQL","检查知识库回答中的引用与原文是否一致。"],
+ ["S09","上海","智能体平台工程师","Java、Agent、MCP","Docker","实现智能体工具调用的权限校验与审计。"]
+].map(([id,city,title,need,plus,duty])=>({id,city,title,need,plus,duty,text:[title,need,plus,duty].join("\n")}));
+const tokens = s => (s.match(/[A-Za-z0-9_]+|[\u4e00-\u9fff]/g)||[]).map(t=>t.toLowerCase());
+const corpus = jobs.map(job=>({job,terms:tokens(job.text)}));
+const avg = corpus.reduce((s,d)=>s+d.terms.length,0)/corpus.length;
+
+// Keep collection statistics independent of city and field restrictions.
+function rank(query,city="",limit=3) {
+  const queryTerms=[...new Set(tokens(query))];
+  const weights=queryTerms.map(term=>{
+    const df=corpus.filter(d=>d.terms.includes(term)).length;
+    return [term,Math.log(1+(corpus.length-df+.5)/(df+.5))];
+  });
+  return corpus.filter(d=>!city||d.job.city===city).map(({job,terms})=>{
+    const norm=1.5*(.25+.75*terms.length/Math.max(avg,1));
+    const score=weights.reduce((sum,[term,idf])=>{
+      const freq=terms.filter(t=>t===term).length;
+      return sum+idf*freq*2.5/(freq+norm);
+    },0);
+    return {job,score};
+  }).filter(hit=>hit.score>0).sort((a,b)=>b.score-a.score||a.job.id.localeCompare(b.job.id)).slice(0,limit);
+}
+
+// Remove only question scaffolding. Unknown words remain required evidence.
+function search(input,filter="") {
+  const q=input.normalize("NFKC").trim().toLowerCase();
+  const fail=reason=>({hits:[],reason});
+  if(!q) return fail("请先输入一个技术词或岗位短语。");
+  const cities=[...new Set(jobs.map(j=>j.city))].filter(c=>q.includes(c));
+  if(cities.length>1 || (filter && cities.length && !cities.includes(filter)))
+    return fail("城市条件冲突。请只选一个城市，或切回全部城市。");
+  const city=filter||cities[0]||"";
+  const required=/必需|必须|硬性|要求/.test(q);
+  const bonus=q.includes("加分");
+  if((required&&bonus)||/不|没有|无需|无须|排除|除外|或者?|任选|薪|工资|年限|年经验|远程|[+#]/.test(q))
+    return fail("这些条件超出体验版的判断范围。可以单独搜索一项技能，或分别查必需和加分。");
+  const words=q.replace(city," ").replace(/哪些岗位|有哪些|什么岗位|哪些|岗位|请问|提到了?|提及|包含|使用|同时|需要|明确|要求|硬性|必须|必需|加分项?|作为|找出|支持|以及|和|与|有|了|的|是|吗|在|都|会|要|为/g," ");
+  const keys=[...new Set(words.split(/[\s,，、。?！!：:]+/).filter(Boolean))];
+  if(!keys.length) return fail("请补充技能或岗位短语，例如“向量检索”。");
+  const scope=required?"need":bonus?"plus":"text";
+  const hits=rank(keys.join(" "),city,jobs.length).filter(({job})=>
+    keys.every(k=>matches(job[scope],k)));
+  if(!hits.length) return fail("资料中没有足够证据。当前条件下，没有一条合成岗位能同时支持所有关键词。");
+  return {hits:hits.slice(0,3),total:hits.length,keys,city,scope};
+}
+function matches(s,k){
+  return /^[a-z0-9_]+$/.test(k) ? tokens(s).includes(k) : s.toLowerCase().includes(k);
+}
+</script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+function el(tag,cls="",text=""){
+  const node=document.createElement(tag);
+  node.className=cls;
+  node.textContent=text;
+  return node;
+}
+function excerpt(node,text,keys){
+  const terms=[...keys].sort((a,b)=>b.length-a.length);
+  for(let i=0,start=0;i<text.length;){
+    const k=terms.find(k=>text.toLowerCase().startsWith(k,i) &&
+      (!/^[a-z0-9_]+$/.test(k)||(!/[a-z0-9_]/i.test(text[i-1]||"")&&!/[a-z0-9_]/i.test(text[i+k.length]||""))));
+    if(k){
+      node.append(text.slice(start,i),el("mark","",text.slice(i,i+k.length)));
+      start=i+=k.length;
+    } else i++;
+    if(i===text.length) node.append(text.slice(start));
+  }
+  return node;
+}
+function show(hit,keys,scope,button){
+  const {job,score}=hit, panel=$("detail");
+  for(const b of $("items").querySelectorAll(".hit")) b.setAttribute("aria-pressed",String(b===button));
+  const top=el("div","source");
+  top.append(el("span","badge","岗位原文 · "+job.id),el("small","",score?"BM25  "+score.toFixed(3):"合成资料"));
+  panel.replaceChildren(top,excerpt(el("h3"),job.title,keys),el("p","small",job.city+" · 教学样本"));
+  const group=el("div","lineage");
+  for(const [field,label] of fields.slice(1)){
+    const row=el("div","field");
+    row.append(el("b","",label),excerpt(el("p"),job[field],keys));
+    group.append(row);
+  }
+  const info=el("details");
+  info.append(el("summary","","如何核对这条证据？"),el("p","",scope==="text"?
+    "高亮表示关键词在该岗位出现。请对照必需、加分与职责栏，提到一项技能不代表必须掌握。":
+    "所选栏必须包含所有关键词。其他栏的高亮仅供对照。"),
+    el("p","","BM25 分数只用于同次查询排序，不代表录用概率或匹配百分比。"));
+  panel.append(group,info);
+}
+function render(all=false){
+  const result=all?{keys:[],scope:"text",hits:jobs.map(job=>({job})),total:jobs.length}:search($("q").value,$("city").value);
+  const {hits,scope,keys,city,total,reason}=result;
+  for(const chip of $("samples").querySelectorAll("button"))
+    chip.classList.toggle("current",all?chip.textContent==="查看全部":!$("city").value&&chip.textContent===$("q").value);
+  $("items").replaceChildren();
+  $("detail").replaceChildren();
+  $("head").textContent=all?"全部合成资料":"检索结果";
+  $("count").textContent=hits.length+" 条"+(total>hits.length?" / 共 "+total+" 条":"");
+  $("meta").textContent=all?"按来源编号排列":reason?"未生成结论":(city||"全部城市")+" · "+({text:"全文提及",need:"仅必需栏",plus:"仅加分栏"})[scope]+" · BM25 降序";
+  $("status").textContent=reason|| (all?"浏览模式 · 点击任意一条查看原文":"检索词  "+keys.join("  +  "));
+  if(reason){
+    const box=el("div","none"),btn=el("button","","查看全部 9 条资料");
+    btn.onclick=browse;
+    box.append(el("h3","","暂无法给出岗位"),el("p","","未找到证据只说明这个小样本无法支持结论，不能据此判断市场需求。"),btn);
+    $("items").append(box);
+    $("detail").append(el("h3","","可以这样试"),el("p","","先查 Python，再查“明确要求 Python”，对照两次命中的原文栏目。"));
+    return;
+  }
+  hits.forEach((hit,i)=>{
+    const job=hit.job,btn=el("button","hit");
+    const top=el("span","top"),title=el("strong");
+    title.append(el("span","rank",String(i+1).padStart(2,"0")),job.title);
+    top.append(title,el("span","index",job.city+" · "+job.id));
+    btn.append(top);
+    for(const [field,label] of fields){
+      if(all?field==="need":(scope==="text"||scope===field)&&keys.some(k=>matches(job[field],k)))
+        btn.append(excerpt(el("span","line"),label+" · "+job[field],keys));
+    }
+    btn.append(el("span","ref",all?"查看原文 →":"BM25 "+hit.score.toFixed(3)+"  ·  核对原文 →"));
+    btn.onclick=()=>{
+      show(hit,keys,scope,btn);
+      if(matchMedia("(max-width: 760px)").matches) $("detail").focus();
+    };
+    $("items").append(btn);
+    if(i===0) show(hit,keys,scope,btn);
+    else btn.setAttribute("aria-pressed","false");
+  });
+}
+function ask(q){
+  $("q").value=q;
+  $("city").value="";
+  render();
+}
+function browse(){
+  $("q").value=$("city").value="";
+  render(true);
+}
+for(const q of ["明确要求 Python","RAG 加分","深圳 智能体","Rust","查看全部"]){
+  const b=el("button","",q);
+  b.onclick=q==="查看全部"?browse:()=>ask(q);
+  $("samples").append(b);
+}
+$("form").onsubmit=e=>{e.preventDefault();render();};
+$("city").onchange=()=>render();
+$("reset").onclick=()=>ask($("q").defaultValue);
+render();
+</script>
+</main></body></html>
