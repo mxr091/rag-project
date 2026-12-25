@@ -1,0 +1,9 @@
+{
+  "schema_version": 1,
+  "provenance": "合成反例，仅用于展示条件核对；不是实际招聘岗位或雇主要求。",
+  "jobs": [
+    {"id": "example-direct", "title": "直接要求示例", "skills": "Python、RAG", "requirements": "模型部署经验", "duties": "建设知识库并推进生产级部署", "expected_group": "条件满足"},
+    {"id": "example-qualified", "title": "择一与加分示例", "skills": "Python/Java、RAG", "requirements": "模型部署为加分项", "duties": "开发RAG和企业知识库", "expected_group": "存在择一或加分限定"},
+    {"id": "example-missing", "title": "部署缺证据示例", "skills": "Python、RAG、FastAPI", "requirements": "Python API和技术文档", "duties": "开发业务工具并优化RAG", "expected_group": "证据不足"}
+  ]
+}

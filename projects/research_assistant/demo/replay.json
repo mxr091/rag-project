@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "built_at": "2026-09-25T17:41:30.221522+00:00",
+  "built_at": "2026-12-25T14:58:30.592145+00:00",
   "title": "岗位需求 RAG 分析助手",
   "cases": [
     {
@@ -88,10 +88,12 @@
           }
         ],
         "failure_type": null,
-        "latency_ms": 0.08650000381749123,
+        "latency_ms": 0.12889999197795987,
         "answer_mode": "rag",
         "market_analysis": null,
-        "model_usage": null
+        "model_usage": null,
+        "condition_comparison": null,
+        "structured_extraction": null
       },
       "execution_query": "RAG Agent"
     },
@@ -131,10 +133,12 @@
         "citations": [],
         "retrieved": [],
         "failure_type": "retrieval_empty",
-        "latency_ms": 0.016099991626106203,
+        "latency_ms": 0.043199979700148106,
         "answer_mode": "rag",
         "market_analysis": null,
-        "model_usage": null
+        "model_usage": null,
+        "condition_comparison": null,
+        "structured_extraction": null
       }
     },
     {
@@ -214,6 +218,541 @@
       }
     },
     {
+      "id": "condition-check",
+      "title": "加分与必需，分开核对",
+      "category": "合成反例",
+      "subtitle": "逐项保留原文限定与引用",
+      "question": "找出同时要求 RAG、Python 和部署能力的岗位，比较它们的职责差异；没有证据的内容不要推断。",
+      "result": "仅核对本次检索的完整岗位摘要；不是全库筛选或当前招聘认证。\n明确支持表示摘要中技能要求或职责有直接依据；限定不等于必需。\n条件满足：\n- 合成演示 / 直接要求示例：RAG=明确支持（原文：RAG）；Python=明确支持（原文：Python）；部署=明确支持（原文：建设知识库并推进生产级部署；模型部署经验） [1]\n存在择一或加分限定：\n- 合成演示 / 择一与加分示例：RAG=明确支持（原文：RAG；开发RAG）；Python=择一或斜杠列法（原文：Python/Java）；部署=加分/优先/了解（原文：模型部署为加分项） [2]\n证据不足：\n- 合成演示 / 部署缺证据示例：RAG=明确支持（原文：RAG；开发业务工具并优化RAG）；Python=明确支持（原文：Python；Python API）；部署=未提及或无法确定 [3]\n职责摘引对照（本次仅1条条件满足；其余为限定或证据不足候选）：\n- [1] 条件满足：建设知识库并推进生产级部署\n- [2] 存在择一或加分限定：开发RAG和企业知识库\n- [3] 证据不足：开发业务工具并优化RAG",
+      "evidence": [
+        {
+          "number": 1,
+          "title": "直接要求示例",
+          "text": "岗位名称：直接要求示例 公司：合成演示 技能要求：Python、RAG 职责摘要：建设知识库并推进生产级部署 任职要求摘要：模型部署经验 标准化技能：",
+          "url": "",
+          "label": "合成反例，仅用于展示条件核对；不是实际招聘岗位或雇主要求。"
+        },
+        {
+          "number": 2,
+          "title": "择一与加分示例",
+          "text": "岗位名称：择一与加分示例 公司：合成演示 技能要求：Python/Java、RAG 职责摘要：开发RAG和企业知识库 任职要求摘要：模型部署为加分项 标准化技能：",
+          "url": "",
+          "label": "合成反例，仅用于展示条件核对；不是实际招聘岗位或雇主要求。"
+        },
+        {
+          "number": 3,
+          "title": "部署缺证据示例",
+          "text": "岗位名称：部署缺证据示例 公司：合成演示 技能要求：Python、RAG、FastAPI 职责摘要：开发业务工具并优化RAG 任职要求摘要：Python API和技术文档 标准化技能：",
+          "url": "",
+          "label": "合成反例，仅用于展示条件核对；不是实际招聘岗位或雇主要求。"
+        }
+      ],
+      "steps": [
+        "读取明确标注的合成反例",
+        "核对同岗RAG、Python和部署的直接依据",
+        "保留语言择一、加分和缺失项",
+        "模板生成分组与职责摘引，零模型调用"
+      ],
+      "facts": [
+        {
+          "label": "样本性质",
+          "value": "合成反例"
+        },
+        {
+          "label": "模型调用",
+          "value": "0 次"
+        },
+        {
+          "label": "依据",
+          "value": "原文位置＋引用"
+        }
+      ],
+      "note": "合成反例，仅用于展示条件核对；不是实际招聘岗位或雇主要求。 有限语法不代表任意招聘文本均能正确解析；完整结构可在replay.json核对。",
+      "raw_result": {
+        "question": "找出同时要求 RAG、Python 和部署能力的岗位，比较它们的职责差异；没有证据的内容不要推断。",
+        "resolved_query": "找出同时要求 RAG、Python 和部署能力的岗位，比较它们的职责差异；没有证据的内容不要推断。",
+        "answer": "仅核对本次检索的完整岗位摘要；不是全库筛选或当前招聘认证。\n明确支持表示摘要中技能要求或职责有直接依据；限定不等于必需。\n条件满足：\n- 合成演示 / 直接要求示例：RAG=明确支持（原文：RAG）；Python=明确支持（原文：Python）；部署=明确支持（原文：建设知识库并推进生产级部署；模型部署经验） [1]\n存在择一或加分限定：\n- 合成演示 / 择一与加分示例：RAG=明确支持（原文：RAG；开发RAG）；Python=择一或斜杠列法（原文：Python/Java）；部署=加分/优先/了解（原文：模型部署为加分项） [2]\n证据不足：\n- 合成演示 / 部署缺证据示例：RAG=明确支持（原文：RAG；开发业务工具并优化RAG）；Python=明确支持（原文：Python；Python API）；部署=未提及或无法确定 [3]\n职责摘引对照（本次仅1条条件满足；其余为限定或证据不足候选）：\n- [1] 条件满足：建设知识库并推进生产级部署\n- [2] 存在择一或加分限定：开发RAG和企业知识库\n- [3] 证据不足：开发业务工具并优化RAG",
+        "refused": false,
+        "citations": [
+          {
+            "number": 1,
+            "chunk_id": "example-direct#chunk",
+            "source": "example-direct",
+            "source_url": ""
+          },
+          {
+            "number": 2,
+            "chunk_id": "example-qualified#chunk",
+            "source": "example-qualified",
+            "source_url": ""
+          },
+          {
+            "number": 3,
+            "chunk_id": "example-missing#chunk",
+            "source": "example-missing",
+            "source_url": ""
+          }
+        ],
+        "retrieved": [
+          {
+            "chunk_id": "example-direct#chunk",
+            "source": "example-direct",
+            "score": 1.0,
+            "city": "",
+            "initial_rank": null,
+            "initial_score": null,
+            "rerank_score": null,
+            "rerank_latency_ms": null
+          },
+          {
+            "chunk_id": "example-qualified#chunk",
+            "source": "example-qualified",
+            "score": 1.0,
+            "city": "",
+            "initial_rank": null,
+            "initial_score": null,
+            "rerank_score": null,
+            "rerank_latency_ms": null
+          },
+          {
+            "chunk_id": "example-missing#chunk",
+            "source": "example-missing",
+            "score": 1.0,
+            "city": "",
+            "initial_rank": null,
+            "initial_score": null,
+            "rerank_score": null,
+            "rerank_latency_ms": null
+          }
+        ],
+        "failure_type": null,
+        "latency_ms": 1.9118000054731965,
+        "answer_mode": "condition_comparison",
+        "market_analysis": null,
+        "model_usage": null,
+        "condition_comparison": {
+          "schema_version": 1,
+          "conditions": [
+            "RAG",
+            "Python",
+            "部署"
+          ],
+          "scope": "仅核对本次检索的完整岗位摘要；不是全库筛选或当前招聘认证",
+          "model_calls": 0,
+          "sources": [
+            {
+              "citation": 1,
+              "chunk_id": "example-direct#chunk",
+              "source": "example-direct",
+              "text": "岗位名称：直接要求示例 公司：合成演示 技能要求：Python、RAG 职责摘要：建设知识库并推进生产级部署 任职要求摘要：模型部署经验 标准化技能：",
+              "start": 0
+            },
+            {
+              "citation": 2,
+              "chunk_id": "example-qualified#chunk",
+              "source": "example-qualified",
+              "text": "岗位名称：择一与加分示例 公司：合成演示 技能要求：Python/Java、RAG 职责摘要：开发RAG和企业知识库 任职要求摘要：模型部署为加分项 标准化技能：",
+              "start": 0
+            },
+            {
+              "citation": 3,
+              "chunk_id": "example-missing#chunk",
+              "source": "example-missing",
+              "text": "岗位名称：部署缺证据示例 公司：合成演示 技能要求：Python、RAG、FastAPI 职责摘要：开发业务工具并优化RAG 任职要求摘要：Python API和技术文档 标准化技能：",
+              "start": 0
+            }
+          ],
+          "rows": [
+            {
+              "citation": 1,
+              "chunk_id": "example-direct#chunk",
+              "source": "example-direct",
+              "citations": [
+                1
+              ],
+              "identity": {
+                "citation": 1,
+                "chunk_id": "example-direct#chunk",
+                "source": "example-direct",
+                "field": "岗位名称",
+                "start": 5,
+                "end": 11,
+                "quote": "直接要求示例"
+              },
+              "company": {
+                "citation": 1,
+                "chunk_id": "example-direct#chunk",
+                "source": "example-direct",
+                "field": "公司",
+                "start": 15,
+                "end": 19,
+                "quote": "合成演示"
+              },
+              "group": "条件满足",
+              "checks": {
+                "RAG": {
+                  "status": "required",
+                  "evidence": [
+                    {
+                      "citation": 1,
+                      "chunk_id": "example-direct#chunk",
+                      "source": "example-direct",
+                      "field": "技能要求",
+                      "start": 32,
+                      "end": 35,
+                      "quote": "RAG",
+                      "modality": "required",
+                      "rule": "capability_noun",
+                      "term": {
+                        "start": 32,
+                        "end": 35,
+                        "quote": "RAG"
+                      },
+                      "qualifiers": []
+                    }
+                  ]
+                },
+                "Python": {
+                  "status": "required",
+                  "evidence": [
+                    {
+                      "citation": 1,
+                      "chunk_id": "example-direct#chunk",
+                      "source": "example-direct",
+                      "field": "技能要求",
+                      "start": 25,
+                      "end": 31,
+                      "quote": "Python",
+                      "modality": "required",
+                      "rule": "capability_noun",
+                      "term": {
+                        "start": 25,
+                        "end": 31,
+                        "quote": "Python"
+                      },
+                      "qualifiers": []
+                    }
+                  ]
+                },
+                "部署": {
+                  "status": "required",
+                  "evidence": [
+                    {
+                      "citation": 1,
+                      "chunk_id": "example-direct#chunk",
+                      "source": "example-direct",
+                      "field": "职责摘要",
+                      "start": 41,
+                      "end": 54,
+                      "quote": "建设知识库并推进生产级部署",
+                      "modality": "required",
+                      "rule": "capability_predicate",
+                      "term": {
+                        "start": 52,
+                        "end": 54,
+                        "quote": "部署"
+                      },
+                      "qualifiers": []
+                    },
+                    {
+                      "citation": 1,
+                      "chunk_id": "example-direct#chunk",
+                      "source": "example-direct",
+                      "field": "任职要求摘要",
+                      "start": 62,
+                      "end": 68,
+                      "quote": "模型部署经验",
+                      "modality": "required",
+                      "rule": "capability_noun",
+                      "term": {
+                        "start": 64,
+                        "end": 66,
+                        "quote": "部署"
+                      },
+                      "qualifiers": []
+                    }
+                  ]
+                }
+              },
+              "duties": [
+                {
+                  "citation": 1,
+                  "chunk_id": "example-direct#chunk",
+                  "source": "example-direct",
+                  "field": "职责摘要",
+                  "start": 41,
+                  "end": 54,
+                  "quote": "建设知识库并推进生产级部署"
+                }
+              ],
+              "note": ""
+            },
+            {
+              "citation": 2,
+              "chunk_id": "example-qualified#chunk",
+              "source": "example-qualified",
+              "citations": [
+                2
+              ],
+              "identity": {
+                "citation": 2,
+                "chunk_id": "example-qualified#chunk",
+                "source": "example-qualified",
+                "field": "岗位名称",
+                "start": 5,
+                "end": 12,
+                "quote": "择一与加分示例"
+              },
+              "company": {
+                "citation": 2,
+                "chunk_id": "example-qualified#chunk",
+                "source": "example-qualified",
+                "field": "公司",
+                "start": 16,
+                "end": 20,
+                "quote": "合成演示"
+              },
+              "group": "存在择一或加分限定",
+              "checks": {
+                "RAG": {
+                  "status": "required",
+                  "evidence": [
+                    {
+                      "citation": 2,
+                      "chunk_id": "example-qualified#chunk",
+                      "source": "example-qualified",
+                      "field": "技能要求",
+                      "start": 38,
+                      "end": 41,
+                      "quote": "RAG",
+                      "modality": "required",
+                      "rule": "capability_noun",
+                      "term": {
+                        "start": 38,
+                        "end": 41,
+                        "quote": "RAG"
+                      },
+                      "qualifiers": []
+                    },
+                    {
+                      "citation": 2,
+                      "chunk_id": "example-qualified#chunk",
+                      "source": "example-qualified",
+                      "field": "职责摘要",
+                      "start": 47,
+                      "end": 52,
+                      "quote": "开发RAG",
+                      "modality": "required",
+                      "rule": "capability_predicate",
+                      "term": {
+                        "start": 49,
+                        "end": 52,
+                        "quote": "RAG"
+                      },
+                      "qualifiers": []
+                    }
+                  ]
+                },
+                "Python": {
+                  "status": "alternative",
+                  "evidence": [
+                    {
+                      "citation": 2,
+                      "chunk_id": "example-qualified#chunk",
+                      "source": "example-qualified",
+                      "field": "技能要求",
+                      "start": 26,
+                      "end": 37,
+                      "quote": "Python/Java",
+                      "modality": "alternative",
+                      "rule": "disjunction",
+                      "term": {
+                        "start": 26,
+                        "end": 32,
+                        "quote": "Python"
+                      },
+                      "qualifiers": [
+                        {
+                          "start": 32,
+                          "end": 33,
+                          "quote": "/"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "部署": {
+                  "status": "preferred",
+                  "evidence": [
+                    {
+                      "citation": 2,
+                      "chunk_id": "example-qualified#chunk",
+                      "source": "example-qualified",
+                      "field": "任职要求摘要",
+                      "start": 66,
+                      "end": 74,
+                      "quote": "模型部署为加分项",
+                      "modality": "preferred",
+                      "rule": "preference",
+                      "term": {
+                        "start": 68,
+                        "end": 70,
+                        "quote": "部署"
+                      },
+                      "qualifiers": [
+                        {
+                          "start": 71,
+                          "end": 73,
+                          "quote": "加分"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              },
+              "duties": [
+                {
+                  "citation": 2,
+                  "chunk_id": "example-qualified#chunk",
+                  "source": "example-qualified",
+                  "field": "职责摘要",
+                  "start": 47,
+                  "end": 58,
+                  "quote": "开发RAG和企业知识库"
+                }
+              ],
+              "note": ""
+            },
+            {
+              "citation": 3,
+              "chunk_id": "example-missing#chunk",
+              "source": "example-missing",
+              "citations": [
+                3
+              ],
+              "identity": {
+                "citation": 3,
+                "chunk_id": "example-missing#chunk",
+                "source": "example-missing",
+                "field": "岗位名称",
+                "start": 5,
+                "end": 12,
+                "quote": "部署缺证据示例"
+              },
+              "company": {
+                "citation": 3,
+                "chunk_id": "example-missing#chunk",
+                "source": "example-missing",
+                "field": "公司",
+                "start": 16,
+                "end": 20,
+                "quote": "合成演示"
+              },
+              "group": "证据不足",
+              "checks": {
+                "RAG": {
+                  "status": "required",
+                  "evidence": [
+                    {
+                      "citation": 3,
+                      "chunk_id": "example-missing#chunk",
+                      "source": "example-missing",
+                      "field": "技能要求",
+                      "start": 33,
+                      "end": 36,
+                      "quote": "RAG",
+                      "modality": "required",
+                      "rule": "capability_noun",
+                      "term": {
+                        "start": 33,
+                        "end": 36,
+                        "quote": "RAG"
+                      },
+                      "qualifiers": []
+                    },
+                    {
+                      "citation": 3,
+                      "chunk_id": "example-missing#chunk",
+                      "source": "example-missing",
+                      "field": "职责摘要",
+                      "start": 50,
+                      "end": 62,
+                      "quote": "开发业务工具并优化RAG",
+                      "modality": "required",
+                      "rule": "capability_predicate",
+                      "term": {
+                        "start": 59,
+                        "end": 62,
+                        "quote": "RAG"
+                      },
+                      "qualifiers": []
+                    }
+                  ]
+                },
+                "Python": {
+                  "status": "required",
+                  "evidence": [
+                    {
+                      "citation": 3,
+                      "chunk_id": "example-missing#chunk",
+                      "source": "example-missing",
+                      "field": "技能要求",
+                      "start": 26,
+                      "end": 32,
+                      "quote": "Python",
+                      "modality": "required",
+                      "rule": "capability_noun",
+                      "term": {
+                        "start": 26,
+                        "end": 32,
+                        "quote": "Python"
+                      },
+                      "qualifiers": []
+                    },
+                    {
+                      "citation": 3,
+                      "chunk_id": "example-missing#chunk",
+                      "source": "example-missing",
+                      "field": "任职要求摘要",
+                      "start": 70,
+                      "end": 80,
+                      "quote": "Python API",
+                      "modality": "required",
+                      "rule": "capability_noun",
+                      "term": {
+                        "start": 70,
+                        "end": 76,
+                        "quote": "Python"
+                      },
+                      "qualifiers": []
+                    }
+                  ]
+                },
+                "部署": {
+                  "status": "unknown",
+                  "evidence": []
+                }
+              },
+              "duties": [
+                {
+                  "citation": 3,
+                  "chunk_id": "example-missing#chunk",
+                  "source": "example-missing",
+                  "field": "职责摘要",
+                  "start": 50,
+                  "end": 62,
+                  "quote": "开发业务工具并优化RAG"
+                }
+              ],
+              "note": ""
+            }
+          ]
+        },
+        "structured_extraction": null
+      },
+      "fixture_sha256": "13c9c14fb74af606cee5efeb5533dc6a4276bd637aec75bebdb260275dfdbf6a"
+    },
+    {
       "id": "pdf-citation",
       "title": "文档回答，回到原文",
       "category": "PDF 问答",
@@ -277,15 +816,19 @@
   ],
   "source_sha256": "701d7844cfa6908d007c2759bea001cdf17a53577abe2a15b4fe3b4a0304b51b",
   "code_sha256": {
-    "demo_replay.py": "5a9d386b3a1568b7dccaad9561212b2d21c930913882c2b6b2d578cf9a060695",
-    "grounded_service.py": "a17e278fc30fed7dc9f55056d42868076f8e8e25927e315abb60a458a520419d",
+    "demo_replay.py": "15b16ee1a9dece3377b28a1669503de293eaee83c90e879f3b5cbfb7e5fd5d83",
+    "grounded_service.py": "20d946562de7d9e8e53bd76757198d902178f53a9fc2b752b2eadb796cfffec0",
+    "condition_comparison.py": "c0614a76eec159487c0f481acb5cd238488e54457a0f7205b18835d3254ec649",
+    "requirement_parser.py": "ad37e2d7ee98c14a7cf4edce78db2bf5327b79d4cab1c3820a488686d035895f",
+    "job_intent.py": "ff601753f13e0eeab5a464231b6cbb8f3bf2462cdc80b1bfabd30079e77daf89",
+    "structured_extraction.py": "f6808778a89ed1607c27b840f38a167f255b1ba819e1a4b64699dbd148f30550",
     "retriever.py": "6016e9ebfd9a942c096392761b15e6a2d8119f9a412bc6525852478ac50abc60",
     "security.py": "646c073390d180b75a3d3f26805460b696c49190e206ccf74d80d62e0a207ef1",
-    "prompt.py": "bc809a526fc3627c83138eb92eae598fff06039ff40367307b08fb92e3c63232",
+    "prompt.py": "573252a6c30beb8ec33f4affff7a906d347eaf41a0e083dd320a4c672e4b49a1",
     "job_backend/evaluation.py": "c1f1dc3637b25ccb18c49bbd0f1868255f5223102dc694a20ccd77b0f52c504e",
     "job_backend/repository.py": "346880dedaef6600fd5bad13e93eb51b3d5193a86a3b9af971aaa3905443c36d"
   },
-  "privacy": "只包含两条历史岗位摘要、一条 PDF 问答节选及演示能力输入；完整研究数据与个人资料未包含。",
+  "privacy": "只包含两条历史岗位摘要、明确标注的合成条件反例、一条 PDF 问答节选及演示能力输入；完整研究数据与个人资料未包含。",
   "mode": "local-static-replay",
   "new_model_calls": 0
 }

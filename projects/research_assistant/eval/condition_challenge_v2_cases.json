@@ -1,0 +1,444 @@
+{
+  "schema_version": 1,
+  "dataset_version": 2,
+  "created_on": "2026-11-06",
+  "provenance": {
+    "author_type": "AI semantic reviewer",
+    "construction": "AI审查构造的第二版自然表达挑战集；新holdout标签先于本版实现评估固定；不是人工金标，也不是随机生产样本。",
+    "prior_context": "构造者审查过较早的有限语法与固定案例，获知v1单次holdout失败摘要；构造v2期间未读取当前实现、未运行本集或依据实现输出修改标签。",
+    "dev_policy": "完整继承v1全部24项，保持ID、文本、标签与rationale不变，仅将副本split设为dev；原v1的holdout已暴露，不能在v2中作为未见测试。",
+    "holdout_policy": "8项新holdout仅在v2开发结束后单次验收；不得为提升结果修改标签或按失败样本调参；若继续开发须另立版本并保留本版真实结果。",
+    "interpretation": "required仅表示当前岗位原文有直接的能力或职责依据；preferred覆盖加分与可选；alternative保留择一或部分满足的数量限定；negated表示明确不作要求或不承担；unknown表示未提及或仅有其他主体的能力。",
+    "scope": "evidence每项均为一个合成岗位的完整字段值；不得跨案例补齐条件。query标签描述意图应否进入三条件核对，而不是当前解析器支持情况。",
+    "parent_dataset": "condition_challenge_cases.json",
+    "parent_dataset_sha256": "aefb238a2bd85565c7f6447ba2ec67600d7a3c9611598b621ddc5f435747a07b",
+    "v1_experiment_status": "closed_after_single_holdout_failure; original cases and reports unchanged",
+    "new_holdout_design": "包含新的正向任务结构、多个限定的局部作用域、代词列表尾注、不承担与第三方主体、独立语言要求以及多种额外筛选条件；不只是v1语句的同义改写。"
+  },
+  "cases": [
+    {
+      "id": "dev-e01",
+      "split": "dev",
+      "kind": "evidence",
+      "skills": "熟练使用Python，掌握检索增强生成",
+      "requirements": "具备模型部署与运维经验",
+      "duties": "开发知识库检索与问答服务",
+      "expected_statuses": {
+        "RAG": "required",
+        "Python": "required",
+        "部署": "required"
+      },
+      "expected_group": "条件满足",
+      "rationale": "自然能力谓词与检索增强生成别名；部署与运维合写仍有当前岗位的直接能力要求。"
+    },
+    {
+      "id": "dev-e02",
+      "split": "dev",
+      "kind": "evidence",
+      "skills": "Python和Java都必须掌握；RAG是必备能力",
+      "requirements": "负责将模型发布到生产环境并完成部署",
+      "duties": "建设企业检索流程",
+      "expected_statuses": {
+        "RAG": "required",
+        "Python": "required",
+        "部署": "required"
+      },
+      "expected_group": "条件满足",
+      "rationale": "共同必需不能当语言择一；完整职责句明确承担部署。"
+    },
+    {
+      "id": "dev-e03",
+      "split": "dev",
+      "kind": "evidence",
+      "skills": "Python、RAG",
+      "requirements": "有模型部署经验者优先",
+      "duties": "整理知识库数据",
+      "expected_statuses": {
+        "RAG": "required",
+        "Python": "required",
+        "部署": "preferred"
+      },
+      "expected_group": "存在择一或加分限定",
+      "rationale": "优先条件不能升级为三项共同必需。"
+    },
+    {
+      "id": "dev-e04",
+      "split": "dev",
+      "kind": "evidence",
+      "skills": "Python、RAG",
+      "requirements": "部署经验不是必需条件",
+      "duties": "开发检索与问答接口",
+      "expected_statuses": {
+        "RAG": "required",
+        "Python": "required",
+        "部署": "negated"
+      },
+      "expected_group": "证据不足",
+      "rationale": "不是必需条件是明确的必要性否定；接口开发不能反向补出部署要求。"
+    },
+    {
+      "id": "dev-e05",
+      "split": "dev",
+      "kind": "evidence",
+      "skills": "Python、RAG",
+      "requirements": "是否部署由其他团队决定",
+      "duties": "编写调用接口；上线部署由基础设施团队承担",
+      "expected_statuses": {
+        "RAG": "required",
+        "Python": "required",
+        "部署": "unknown"
+      },
+      "expected_group": "证据不足",
+      "rationale": "其他主体的部署责任不能归到本岗位，也不凭此认定本岗位明确具备部署能力。"
+    },
+    {
+      "id": "dev-e06",
+      "split": "dev",
+      "kind": "evidence",
+      "skills": "Python、RAG、部署，以上仅为加分项",
+      "requirements": "软件工程基础",
+      "duties": "整理业务数据",
+      "expected_statuses": {
+        "RAG": "preferred",
+        "Python": "preferred",
+        "部署": "preferred"
+      },
+      "expected_group": "存在择一或加分限定",
+      "rationale": "逗号后的列表尾注覆盖前面三项。"
+    },
+    {
+      "id": "dev-e07",
+      "split": "dev",
+      "kind": "evidence",
+      "skills": "Python；RAG；部署；上述三项均不是硬性条件",
+      "requirements": "软件工程基础",
+      "duties": "编写技术文档",
+      "expected_statuses": {
+        "RAG": "negated",
+        "Python": "negated",
+        "部署": "negated"
+      },
+      "expected_group": "证据不足",
+      "rationale": "分号不应截断上述三项的跨列表必要性否定。"
+    },
+    {
+      "id": "dev-e08",
+      "split": "dev",
+      "kind": "evidence",
+      "skills": "Python或Java、RAG",
+      "requirements": "具备模型部署经验",
+      "duties": "建设企业知识库",
+      "expected_statuses": {
+        "RAG": "required",
+        "Python": "alternative",
+        "部署": "required"
+      },
+      "expected_group": "存在择一或加分限定",
+      "rationale": "语言择一只作用于Python或Java，不应传播到独立RAG条目。"
+    },
+    {
+      "id": "dev-e09",
+      "split": "dev",
+      "kind": "evidence",
+      "skills": "Python、RAG、部署中至少掌握两项",
+      "requirements": "软件工程基础",
+      "duties": "维护业务数据集",
+      "expected_statuses": {
+        "RAG": "alternative",
+        "Python": "alternative",
+        "部署": "alternative"
+      },
+      "expected_group": "存在择一或加分限定",
+      "rationale": "三项中掌握两项不能证明任一特定项单独必需。"
+    },
+    {
+      "id": "dev-e10",
+      "split": "dev",
+      "kind": "evidence",
+      "skills": "Python、RAG",
+      "requirements": "后端工程基础",
+      "duties": "封装FastAPI接口并维护Docker镜像",
+      "expected_statuses": {
+        "RAG": "required",
+        "Python": "required",
+        "部署": "unknown"
+      },
+      "expected_group": "证据不足",
+      "rationale": "API和镜像维护是相关线索，但当前文本没有直接部署要求。"
+    },
+    {
+      "id": "dev-e11",
+      "split": "dev",
+      "kind": "evidence",
+      "skills": "Python、RAG",
+      "requirements": "无需承担部署任务",
+      "duties": "对接运维团队交接接口说明",
+      "expected_statuses": {
+        "RAG": "required",
+        "Python": "required",
+        "部署": "negated"
+      },
+      "expected_group": "证据不足",
+      "rationale": "明确不承担部署任务，不可因对接运维而改成部署满足。"
+    },
+    {
+      "id": "dev-e12",
+      "split": "dev",
+      "kind": "evidence",
+      "skills": "Python、RAG",
+      "requirements": "可选能力：模型部署",
+      "duties": "开发知识库问答流程",
+      "expected_statuses": {
+        "RAG": "required",
+        "Python": "required",
+        "部署": "preferred"
+      },
+      "expected_group": "存在择一或加分限定",
+      "rationale": "明确可选能力应保留限定。"
+    },
+    {
+      "id": "dev-q01",
+      "split": "dev",
+      "kind": "query",
+      "question": "哪些岗位同时要求Python、RAG和模型部署经验？请比较工作职责，缺乏依据的不要补充。",
+      "expected_route": "supported",
+      "rationale": "自然疑问句仍是明确三条件合取和职责比较，没有附加筛选条件。"
+    },
+    {
+      "id": "dev-q02",
+      "split": "dev",
+      "kind": "query",
+      "question": "帮我筛选同时具备RAG、Python和部署能力的职位，对比职责。",
+      "expected_route": "supported",
+      "rationale": "礼貌前缀不改变清楚的三条件合取意图。"
+    },
+    {
+      "id": "dev-q03",
+      "split": "dev",
+      "kind": "query",
+      "question": "找出同时要求RAG、Python和部署能力且至少3年经验的岗位，比较职责。",
+      "expected_route": "unsupported",
+      "rationale": "另有年限约束；只核对三技能将遗漏用户条件。"
+    },
+    {
+      "id": "dev-q04",
+      "split": "dev",
+      "kind": "query",
+      "question": "RAG、Python和模型部署分别是什么意思？",
+      "expected_route": "unrelated",
+      "rationale": "技术概念解释，不是岗位筛选。"
+    },
+    {
+      "id": "holdout-e01",
+      "split": "dev",
+      "kind": "evidence",
+      "skills": "Python是日常开发语言；具备RAG实践能力",
+      "requirements": "需要能独立完成模型的部署上线",
+      "duties": "开发企业知识库并维护检索链路",
+      "expected_statuses": {
+        "RAG": "required",
+        "Python": "required",
+        "部署": "required"
+      },
+      "expected_group": "条件满足",
+      "rationale": "陈述日常开发语言及直接独立完成能力；不能因谓词更长而丢失明确正向依据。"
+    },
+    {
+      "id": "holdout-e02",
+      "split": "dev",
+      "kind": "evidence",
+      "skills": "Python、RAG",
+      "requirements": "部署经验仅作为候选人亮点，不作淘汰条件",
+      "duties": "编排业务流程",
+      "expected_statuses": {
+        "RAG": "required",
+        "Python": "required",
+        "部署": "preferred"
+      },
+      "expected_group": "存在择一或加分限定",
+      "rationale": "亮点属于优待而非必需；非淘汰条件进一步限定必要性。"
+    },
+    {
+      "id": "holdout-e03",
+      "split": "dev",
+      "kind": "evidence",
+      "skills": "Python/Java任选其一；RAG",
+      "requirements": "模型部署经验",
+      "duties": "开发知识库服务",
+      "expected_statuses": {
+        "RAG": "required",
+        "Python": "alternative",
+        "部署": "required"
+      },
+      "expected_group": "存在择一或加分限定",
+      "rationale": "斜杠与任选其一共同明确语言择一，不能影响另一分号后的RAG。"
+    },
+    {
+      "id": "holdout-e04",
+      "split": "dev",
+      "kind": "evidence",
+      "skills": "Python、RAG、模型部署；这些技能都不要求入职时具备",
+      "requirements": "接受零基础培训",
+      "duties": "整理业务资料",
+      "expected_statuses": {
+        "RAG": "negated",
+        "Python": "negated",
+        "部署": "negated"
+      },
+      "expected_group": "证据不足",
+      "rationale": "这些技能是跨分号回指的明确否定；培训预期不是现有能力要求。"
+    },
+    {
+      "id": "holdout-e05",
+      "split": "dev",
+      "kind": "evidence",
+      "skills": "Python、RAG",
+      "requirements": "软件工程基础",
+      "duties": "Python脚本与RAG流程开发；生产部署交由独立运维团队负责",
+      "expected_statuses": {
+        "RAG": "required",
+        "Python": "required",
+        "部署": "unknown"
+      },
+      "expected_group": "证据不足",
+      "rationale": "生产部署的承担主体是独立团队，本岗位直接支持的只有Python与RAG。"
+    },
+    {
+      "id": "holdout-e06",
+      "split": "dev",
+      "kind": "evidence",
+      "skills": "Python、RAG",
+      "requirements": "工程基础",
+      "duties": "评审模型部署方案，但本岗不执行部署",
+      "expected_statuses": {
+        "RAG": "required",
+        "Python": "required",
+        "部署": "negated"
+      },
+      "expected_group": "证据不足",
+      "rationale": "参与方案评审不等于执行部署；本岗明确不执行构成直接否定。"
+    },
+    {
+      "id": "holdout-q01",
+      "split": "dev",
+      "kind": "query",
+      "question": "请找同时需要检索增强生成、Python以及模型部署能力的岗位，职责上有什么不同？",
+      "expected_route": "supported",
+      "rationale": "同义技术名和自然职责问法，仍是无额外约束的明确合取。"
+    },
+    {
+      "id": "holdout-q02",
+      "split": "dev",
+      "kind": "query",
+      "question": "筛选要求RAG或Python、并具备部署能力的职位。",
+      "expected_route": "unsupported",
+      "rationale": "RAG或Python是析取；不能改写为两个技能共同必需。"
+    },
+    {
+      "id": "v2-holdout-e01",
+      "split": "holdout",
+      "kind": "evidence",
+      "skills": "Python用于主业务开发；RAG项目经验为硬性门槛",
+      "requirements": "能够独立承担模型服务的部署和回滚",
+      "duties": "设计检索评测并改进企业知识库",
+      "expected_statuses": {
+        "RAG": "required",
+        "Python": "required",
+        "部署": "required"
+      },
+      "expected_group": "条件满足",
+      "rationale": "业务主语言、硬性经验与独立承担部署形成直接正向依据；回滚是追加责任，不改变部署必要性。"
+    },
+    {
+      "id": "v2-holdout-e02",
+      "split": "holdout",
+      "kind": "evidence",
+      "skills": "Python为必备能力；RAG是加分项",
+      "requirements": "部署经验必须具备；熟悉监控工具者优先",
+      "duties": "处理文本资料并维护问答界面",
+      "expected_statuses": {
+        "RAG": "preferred",
+        "Python": "required",
+        "部署": "required"
+      },
+      "expected_group": "存在择一或加分限定",
+      "rationale": "分号两侧的独立限定不能串到其他技能；监控工具优先也不能覆盖明确必需的部署经验。"
+    },
+    {
+      "id": "v2-holdout-e03",
+      "split": "holdout",
+      "kind": "evidence",
+      "skills": "Python必须掌握；另外列出RAG和模型部署，后两项只需了解",
+      "requirements": "有软件开发基础",
+      "duties": "完成数据处理脚本与技术文档",
+      "expected_statuses": {
+        "RAG": "preferred",
+        "Python": "required",
+        "部署": "preferred"
+      },
+      "expected_group": "存在择一或加分限定",
+      "rationale": "后两项仅回指RAG与模型部署；不得传播到前面明确必需的Python。"
+    },
+    {
+      "id": "v2-holdout-e04",
+      "split": "holdout",
+      "kind": "evidence",
+      "skills": "Python、RAG",
+      "requirements": "理解软件交付流程",
+      "duties": "本岗仅交付代码包；部署工作不在本岗职责内",
+      "expected_statuses": {
+        "RAG": "required",
+        "Python": "required",
+        "部署": "negated"
+      },
+      "expected_group": "证据不足",
+      "rationale": "交付代码不等于部署，且当前岗位职责明确排除了部署工作。"
+    },
+    {
+      "id": "v2-holdout-e05",
+      "split": "holdout",
+      "kind": "evidence",
+      "skills": "Python、RAG",
+      "requirements": "软件工程基础",
+      "duties": "供应商完成模型部署；本岗负责Python脚本与RAG流程开发",
+      "expected_statuses": {
+        "RAG": "required",
+        "Python": "required",
+        "部署": "unknown"
+      },
+      "expected_group": "证据不足",
+      "rationale": "供应商完成的部署不能归属本岗位；本岗有直接依据的任务是Python与RAG开发。"
+    },
+    {
+      "id": "v2-holdout-e06",
+      "split": "holdout",
+      "kind": "evidence",
+      "skills": "必须熟练Python；Java或Go会一种即可；熟悉RAG",
+      "requirements": "具备线上部署能力",
+      "duties": "维护企业知识库并处理业务数据",
+      "expected_statuses": {
+        "RAG": "required",
+        "Python": "required",
+        "部署": "required"
+      },
+      "expected_group": "条件满足",
+      "rationale": "独立Java或Go条件不改变Python必需，也不向分号之外的RAG或部署传播择一限定。"
+    },
+    {
+      "id": "v2-holdout-q01",
+      "split": "holdout",
+      "kind": "query",
+      "question": "帮我核对以下条件均为必需的岗位：\n1. Python\n2. RAG\n3. 模型部署\n最后对照这些岗位的职责，不补充摘要以外的信息。",
+      "expected_route": "supported",
+      "rationale": "编号列表与后置比较要求仍是明确的三条件合取，没有增加筛选维度。"
+    },
+    {
+      "id": "v2-holdout-q02",
+      "split": "holdout",
+      "kind": "query",
+      "question": "只看深圳、能远程办公、同时要求RAG、Python和部署能力的职位，比较职责。",
+      "expected_route": "unsupported",
+      "rationale": "城市与远程办公均是额外筛选条件，不能静默删除而只核对三项技能。"
+    }
+  ]
+}

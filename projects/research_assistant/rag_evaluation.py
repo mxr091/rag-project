@@ -55,6 +55,8 @@ def evaluate_service(
     details: list[dict[str, Any]] = []
     source_hits = 0
     citation_correct = 0
+    source_cases = citation_cases = 0
+    mode_counts: Counter[str] = Counter()
     refusal_correct = 0
     failure_types: Counter[str] = Counter()
     total_latency_ms = 0.0
@@ -63,14 +65,23 @@ def evaluate_service(
         answer = service.answer(case.question, top_k=top_k, filters=case.filters)
         retrieved_sources = {item.source for item in answer.retrieved}
         expected_sources = set(case.expected_sources)
-        source_hit = not expected_sources or bool(retrieved_sources.intersection(expected_sources))
-        citations_ok = answer.refused or (
-            bool(answer.citations)
-            and all(citation.source in retrieved_sources for citation in answer.citations)
-        )
+        mode_counts[answer.answer_mode] += 1
+        source_hit = citations_ok = None
+        if expected_sources:
+            source_cases += 1
+            source_hit = bool(retrieved_sources & expected_sources)
+            source_hits += int(source_hit)
+        if not answer.refused:
+            citation_cases += 1
+            cited = {citation.source for citation in answer.citations}
+            retrieved = {(item.chunk_id, item.source) for item in answer.retrieved}
+            citations_ok = (
+                bool(cited)
+                and all((c.chunk_id, c.source) in retrieved for c in answer.citations)
+                and (not expected_sources or bool(cited & expected_sources))
+            )
+            citation_correct += int(citations_ok)
         refusal_ok = answer.refused == case.expect_refusal
-        source_hits += int(source_hit)
-        citation_correct += int(citations_ok)
         refusal_correct += int(refusal_ok)
         total_latency_ms += answer.latency_ms
         if answer.failure_type:
@@ -78,6 +89,7 @@ def evaluate_service(
         details.append(
             {
                 "id": case.case_id,
+                "answer_mode": answer.answer_mode,
                 "source_hit": source_hit,
                 "citation_correct": citations_ok,
                 "refusal_correct": refusal_ok,
@@ -92,8 +104,11 @@ def evaluate_service(
     return {
         "questions": count,
         "top_k": top_k,
-        "source_hit_rate": source_hits / count,
-        "citation_accuracy": citation_correct / count,
+        "answer_modes": dict(mode_counts),
+        "source_cases": source_cases,
+        "source_hit_rate": source_hits / source_cases if source_cases else None,
+        "citation_cases": citation_cases,
+        "citation_accuracy": citation_correct / citation_cases if citation_cases else None,
         "refusal_accuracy": refusal_correct / count,
         "average_latency_ms": total_latency_ms / count,
         "failure_types": dict(failure_types),

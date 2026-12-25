@@ -146,6 +146,11 @@ def configure_runtime(config: ModelConfig) -> None:
     os.environ["MODEL_MAX_RETRIES"] = "0"
     os.environ["MODEL_RETRY_BACKOFF_SECONDS"] = "0.5"
     os.environ["MODEL_MAX_TOKENS"] = str(PERSONAL_MODEL_MAX_TOKENS)
+    # Neither disabled nor low-effort thinking passed the fixed comparison's
+    # full-answer + qualifier audit. Do not silently adopt either experiment
+    # or inherit an unrelated parent process's vendor-specific override.
+    os.environ.pop("MODEL_THINKING_TYPE", None)
+    os.environ.pop("MODEL_REASONING_EFFORT", None)
 
     model_cache = WORKSPACE_ROOT / "output" / "model-cache"
     if model_cache.is_dir():
@@ -160,6 +165,7 @@ def config_summary(config: ModelConfig) -> str:
         f"配置来源：{config.source}\n"
         f"模型：{config.model}\n"
         f"服务：{host}\n"
+        "推理模式：供应商默认（实验模式未设为个人入口默认）\n"
         "API Key：已读取（不会显示、不会写入项目文件）"
     )
 

@@ -87,7 +87,7 @@
     <section class="hero">
       <div>
         <h1>岗位需求 RAG 分析助手</h1>
-        <p class="subtitle">从本地岗位证据中检索、重排，再由真实大模型生成带来源的回答。回答仅反映当前保存的岗位样本，不代表职位仍开放。</p>
+        <p class="subtitle">从本地岗位证据中检索、重排，结合原文条件核对或大模型生成带来源的回答。回答仅反映当前保存的岗位样本，不代表职位仍开放。</p>
         <div class="badges">
           <span class="badge">BM25 + BGE</span>
           <span class="badge">RRF Hybrid</span>
@@ -123,10 +123,12 @@
           <button id="submitButton" type="submit">开始分析</button>
         </div>
         <p class="hint">首次提问需要加载本地模型，可能等待几十秒。普通证据问答会调用真实模型并可能产生费用；失败不自动重试。</p>
+        <p class="hint">三条件核对仅查看本次检索候选，不是全库筛选；额外经验等条件尚未支持。城市请用上方筛选，历史摘要不能确认岗位当前仍开放。</p>
       </form>
       <div class="examples" aria-label="示例问题">
         <button class="example" type="button" data-question="哪些深圳岗位明确提到 LangGraph？请给出岗位和证据。">深圳 + LangGraph</button>
-        <button class="example" type="button" data-question="找出同时要求 RAG、Python 和部署能力的岗位，并比较要求。">RAG + Python + 部署</button>
+        <button class="example" type="button" data-scenario="condition-comparison" data-question="找出同时要求 RAG、Python 和部署能力的岗位，比较它们的职责差异；没有证据的内容不要推断。">RAG + Python + 部署</button>
+        <button class="example" type="button" data-scenario="unsupported-condition" data-question="找出同时要求 RAG、Python 和部署能力且3年以上经验的岗位，比较职责。">额外经验条件 · 暂不支持</button>
         <button class="example" type="button" data-question="哪些岗位更适合有 PyTorch 和 Agent 项目经验的候选人？只依据证据回答。">PyTorch + Agent 匹配</button>
       </div>
     </section>
@@ -137,6 +139,7 @@
         <div id="resultMeta" class="meta"></div>
       </div>
       <div id="answer" class="answer"></div>
+      <p id="resultScope" class="hint" hidden></p>
       <div id="citations" class="citations"></div>
     </section>
   </main>
@@ -153,6 +156,7 @@
     const citations = document.getElementById('citations');
     const resultTitle = document.getElementById('resultTitle');
     const resultMeta = document.getElementById('resultMeta');
+    const resultScope = document.getElementById('resultScope');
 
     function setStatus(text, kind = '') {
       serviceStatus.textContent = text;
@@ -181,7 +185,8 @@
 
     function renderPayload(payload) {
       result.hidden = false;
-      resultTitle.textContent = payload.refused ? '安全拒答' : '分析结果';
+      resultTitle.textContent = payload.failure_type === 'unsupported_condition_query'
+        ? '暂不支持的条件' : payload.refused ? '证据不足，无法判断' : '分析结果';
       answer.className = 'answer';
       answer.textContent = payload.answer;
       citations.replaceChildren();
@@ -208,7 +213,19 @@
         citations.append(box);
       }
       const usage = payload.model_usage ? ` · tokens ${JSON.stringify(payload.model_usage)}` : '';
-      resultMeta.textContent = `${payload.answer_mode} · ${payload.latency_ms.toFixed(0)} ms${usage}`;
+      const modes = { rag: '岗位证据问答', condition_comparison: '本地条件核对',
+        market_analysis: '样本统计', structured_candidate: '模型提议 · 待复核' };
+      resultMeta.textContent = `${modes[payload.answer_mode] || '分析结果'} · ${payload.latency_ms.toFixed(0)} ms${usage}`;
+      resultScope.hidden = false;
+      if (payload.failure_type === 'unsupported_condition_query') {
+        resultScope.textContent = '本次没有生成条件结论，也未调用回答模型。请移除额外经验等条件，或先用城市筛选限定范围；这不代表不存在符合条件的岗位。';
+      } else if (payload.answer_mode === 'condition_comparison') {
+        resultScope.textContent = `仅核对本次检索的 ${(payload.retrieved || []).length} 条候选；未检索到的岗位不在结论范围内。原文限定请逐项复核，不能据此确认岗位仍开放。`;
+      } else if (payload.answer_mode === 'structured_candidate') {
+        resultScope.textContent = '这是实验模型提议，语义尚待逐项复核，不能作为已确认的筛选结论。';
+      } else {
+        resultScope.textContent = '回答只依据本次保存的证据；没有匹配不能推断其他数据中也不存在相关内容，来源链接不证明岗位仍在招聘。';
+      }
       result.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
 
@@ -216,6 +233,8 @@
       result.hidden = false;
       resultTitle.textContent = '请求失败';
       resultMeta.textContent = '';
+      resultScope.textContent = '';
+      resultScope.hidden = true;
       citations.replaceChildren();
       answer.className = 'error-box';
       answer.textContent = message;

@@ -9,11 +9,32 @@ import sys
 import tempfile
 import unittest
 
-from demo_replay import (DEMO, backend_case, build_payload, check_public_text, job_cases,
+from demo_replay import (DEMO, backend_case, build_payload, check_public_text, condition_case, job_cases,
                          load_sources, render_html, validate_url, without_network)
 
 
 class ReplayTests(unittest.TestCase):
+    def test_condition_replay_keeps_qualifiers_and_zero_model_calls(self):
+        with without_network():
+            case = condition_case()
+        self.assertEqual(case["category"], "合成反例")
+        self.assertEqual(case["raw_result"]["answer_mode"], "condition_comparison")
+        self.assertIsNone(case["raw_result"]["model_usage"])
+        rows = case["raw_result"]["condition_comparison"]["rows"]
+        self.assertEqual([row["group"] for row in rows], ["条件满足", "存在择一或加分限定", "证据不足"])
+        self.assertEqual(rows[1]["checks"]["部署"]["status"], "preferred")
+        self.assertEqual(rows[2]["checks"]["部署"]["status"], "unknown")
+        self.assertTrue(all(not item["url"] for item in case["evidence"]))
+
+    def test_condition_fixture_rejects_unselected_private_fields(self):
+        source = json.loads((DEMO / "condition_examples.json").read_text(encoding="utf-8"))
+        source["jobs"][0]["private_metadata"] = "excluded"
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "fixture.json"
+            path.write_text(json.dumps(source), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "unexpected condition example fields"):
+                condition_case(path)
+
     def test_project_local_agent_import_works_in_fresh_process(self):
         code = """import agent_loop, assistant, sys
 from pathlib import Path
@@ -98,7 +119,8 @@ assert agent_loop.ToolCall('example', {}).name == 'example'
         parser = Assets()
         parser.feed(html)
         self.assertEqual(parser.external, [])
-        self.assertEqual(len(payload["cases"]), 4)
+        self.assertEqual(len(payload["cases"]), 5)
+        self.assertIn("condition_comparison.py", payload["code_sha256"])
         self.assertEqual(payload["new_model_calls"], 0)
         self.assertEqual(payload["cases"][-1]["recording"]["recorded_at"], "2026-09-09")
         self.assertIn("connect-src 'none'", html)

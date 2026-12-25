@@ -65,6 +65,8 @@ def build_rag_trace(
         "failure_type": result.failure_type,
         "market_analysis": result.market_analysis,
         "model_usage": dict(result.model_usage) if result.model_usage is not None else None,
+        "condition_comparison": result.condition_comparison,
+        "structured_extraction": result.structured_extraction,
         "latency_ms": round(result.latency_ms, 3),
     }
 

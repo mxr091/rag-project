@@ -14,6 +14,7 @@ from urllib.parse import urlsplit
 from uuid import uuid4
 
 from document import Chunk
+from condition_comparison import COMPARISON_QUESTION, validate_comparison
 from grounded_service import ExtractiveGroundedGenerator, GroundedRAGService
 from retriever import InMemoryRetriever
 
@@ -200,16 +201,67 @@ def pdf_case(source):
     return case
 
 
+def condition_case(path: Path = DEMO / "condition_examples.json"):
+    raw_bytes = path.read_bytes()
+    raw = raw_bytes.decode("utf-8")
+    check_public_text(raw)
+    examples = json.loads(raw)
+    if (set(examples) != {"schema_version", "provenance", "jobs"}
+            or examples["schema_version"] != 1 or not 1 <= len(examples["jobs"]) <= 5):
+        raise ValueError("unexpected condition example schema")
+    expected_fields = {"id", "title", "skills", "requirements", "duties", "expected_group"}
+    chunks = []
+    for job in examples["jobs"]:
+        if set(job) != expected_fields:
+            raise ValueError("unexpected condition example fields")
+        text = (f"岗位名称：{job['title']} 公司：合成演示 技能要求：{job['skills']} "
+                f"职责摘要：{job['duties']} 任职要求摘要：{job['requirements']} 标准化技能：")
+        chunks.append(Chunk(job["id"] + "#chunk", job["id"], text, 0, len(text)))
+
+    class FrozenExamples:
+        def search(self, query, *, top_k, filters=None):
+            from types import SimpleNamespace
+            if query != COMPARISON_QUESTION or top_k != len(chunks) or filters:
+                raise ValueError("only selected synthetic examples are allowed")
+            return [SimpleNamespace(chunk=chunk, score=1.0) for chunk in chunks]
+
+    class NoGenerator:
+        def generate(self, *args):
+            raise AssertionError("condition replay must not invoke a generator")
+
+    service = GroundedRAGService(FrozenExamples(), NoGenerator())
+    answer = service.answer(COMPARISON_QUESTION, top_k=len(chunks))
+    results = FrozenExamples().search(COMPARISON_QUESTION, top_k=len(chunks))
+    if (answer.refused or answer.model_usage is not None or
+            validate_comparison(answer.condition_comparison, results)):
+        raise RuntimeError("condition replay evidence contract failed")
+    actual = [row["group"] for row in answer.condition_comparison["rows"]]
+    if actual != [job["expected_group"] for job in examples["jobs"]]:
+        raise RuntimeError("condition replay differs from reviewed example groups")
+    case = base_case("condition-check", "加分与必需，分开核对", "合成反例", "逐项保留原文限定与引用",
+        COMPARISON_QUESTION, answer.answer,
+        [{"number": index, "title": job["title"], "text": chunk.text,
+          "url": "", "label": examples["provenance"]}
+         for index, (job, chunk) in enumerate(zip(examples["jobs"], chunks), 1)],
+        ["读取明确标注的合成反例", "核对同岗RAG、Python和部署的直接依据", "保留语言择一、加分和缺失项", "模板生成分组与职责摘引，零模型调用"],
+        [{"label": "样本性质", "value": "合成反例"}, {"label": "模型调用", "value": "0 次"},
+         {"label": "依据", "value": "原文位置＋引用"}],
+        examples["provenance"] + " 有限语法不代表任意招聘文本均能正确解析；完整结构可在replay.json核对。")
+    case["raw_result"] = asdict(answer)
+    case["fixture_sha256"] = sha256(raw_bytes).hexdigest()
+    return case
+
+
 def build_payload(source, runtime):
     with without_network():
-        cases = job_cases(source) + [backend_case(source, runtime), pdf_case(source)]
-    code_files = ["demo_replay.py", "grounded_service.py", "retriever.py", "security.py", "prompt.py",
+        cases = job_cases(source) + [backend_case(source, runtime), condition_case(), pdf_case(source)]
+    code_files = ["demo_replay.py", "grounded_service.py", "condition_comparison.py", "requirement_parser.py", "job_intent.py", "structured_extraction.py", "retriever.py", "security.py", "prompt.py",
                   "job_backend/evaluation.py", "job_backend/repository.py"]
     payload = {"schema_version": 1, "built_at": datetime.now(timezone.utc).isoformat(),
                "title": "岗位需求 RAG 分析助手", "cases": cases,
                "source_sha256": sha256(json.dumps(source, ensure_ascii=False, sort_keys=True).encode()).hexdigest(),
                "code_sha256": {name: sha256((ROOT / name).read_bytes()).hexdigest() for name in code_files},
-               "privacy": "只包含两条历史岗位摘要、一条 PDF 问答节选及演示能力输入；完整研究数据与个人资料未包含。",
+               "privacy": "只包含两条历史岗位摘要、明确标注的合成条件反例、一条 PDF 问答节选及演示能力输入；完整研究数据与个人资料未包含。",
                "mode": "local-static-replay", "new_model_calls": 0}
     check_public_text(json.dumps(payload, ensure_ascii=False))
     return payload

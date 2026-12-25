@@ -1,9 +1,8 @@
 """Run a bounded real-world scenario suite against the personal local web API.
 
-The suite is deliberately opt-in.  It sends at most four evidence questions to
-the already running real-model service, never retries a request, and keeps one
-deterministic market-analysis case to verify that not every question consumes a
-model call.
+The suite is deliberately opt-in. It sends at most three model questions to
+the already running service, never retries a request, and keeps deterministic
+condition-comparison and market-analysis cases with zero model usage.
 """
 
 from __future__ import annotations
@@ -17,6 +16,8 @@ from time import perf_counter
 from typing import Any, Sequence
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
+
+from condition_comparison import validate_response_comparison
 
 
 ROOT = Path(__file__).resolve().parent
@@ -57,7 +58,8 @@ DEFAULT_SCENARIOS = (
         scenario_id="multi_skill_comparison",
         question="找出同时要求 RAG、Python 和部署能力的岗位，比较它们的职责差异；没有证据的内容不要推断。",
         top_k=5,
-        allowed_failure_types=("output_truncated",),
+        expected_mode="condition_comparison",
+        require_model_usage=False,
     ),
     Scenario(
         scenario_id="candidate_fit",
@@ -101,7 +103,7 @@ def validate_scenario(scenario: Scenario, payload: dict[str, Any]) -> list[str]:
     if not isinstance(citations, list):
         failures.append("citations is not a list")
         citations = []
-    if scenario.expected_mode == "rag" and not refused:
+    if scenario.expected_mode in {"rag", "condition_comparison"} and not refused:
         if not citations:
             failures.append("grounded answer has no citations")
         for citation in citations:
@@ -114,6 +116,8 @@ def validate_scenario(scenario: Scenario, payload: dict[str, Any]) -> list[str]:
         failures.append("real-model answer has no provider usage")
     if scenario.expected_mode == "market_analysis" and usage is not None:
         failures.append("deterministic market analysis unexpectedly used the model")
+    if scenario.expected_mode == "condition_comparison" and not refused:
+        failures.extend(validate_response_comparison(payload))
     return failures
 
 
@@ -172,7 +176,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--execute-real-api",
         action="store_true",
-        help="required acknowledgement: up to four cases may call the paid model API",
+        help="required acknowledgement: up to three cases may call the paid model API",
     )
     parser.add_argument("--base-url", default="http://127.0.0.1:8000")
     parser.add_argument("--timeout-seconds", type=float, default=130.0)
@@ -190,7 +194,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     if not args.execute_real_api:
         raise SystemExit(
-            "refusing to run: pass --execute-real-api to acknowledge up to four paid calls"
+            "refusing to run: pass --execute-real-api to acknowledge up to three paid calls"
         )
     if args.timeout_seconds <= 0:
         raise SystemExit("timeout-seconds must be positive")

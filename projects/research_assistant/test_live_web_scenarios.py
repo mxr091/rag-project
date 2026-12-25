@@ -63,12 +63,15 @@ class LiveWebScenarioTests(unittest.TestCase):
             validate_scenario(scenario, payload),
         )
 
-    def test_default_suite_caps_paid_rag_cases_at_four(self):
+    def test_default_suite_uses_three_model_cases_and_one_local_comparison(self):
         self.assertEqual(len(DEFAULT_SCENARIOS), 5)
         self.assertEqual(
             sum(1 for item in DEFAULT_SCENARIOS if item.expected_mode == "rag"),
-            4,
+            3,
         )
+        comparison = next(s for s in DEFAULT_SCENARIOS if s.scenario_id == "multi_skill_comparison")
+        self.assertEqual(comparison.expected_mode, "condition_comparison")
+        self.assertFalse(comparison.require_model_usage)
 
     def test_explicit_output_truncation_is_recorded_as_safe_failure(self):
         scenario = Scenario(
@@ -88,6 +91,12 @@ class LiveWebScenarioTests(unittest.TestCase):
 
         self.assertEqual(failures, [])
         self.assertEqual(outcome, "safe_failure")
+
+    def test_default_comparison_now_requires_a_completed_answer(self):
+        scenario = next(s for s in DEFAULT_SCENARIOS if s.scenario_id == "multi_skill_comparison")
+        failures, outcome = validate_http_result(scenario, 503, {"detail": {"failure_type": "output_truncated"}})
+        self.assertTrue(failures)
+        self.assertEqual(outcome, "error")
 
 
 if __name__ == "__main__":

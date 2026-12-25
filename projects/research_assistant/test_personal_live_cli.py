@@ -97,6 +97,8 @@ class PersonalLiveCliTests(unittest.TestCase):
             "MODEL_MAX_RETRIES": "4",
             "MODEL_RETRY_BACKOFF_SECONDS": "9",
             "MODEL_MAX_TOKENS": "8000",
+            "MODEL_THINKING_TYPE": "disabled",
+            "MODEL_REASONING_EFFORT": "max",
         }
 
         with patch.dict(os.environ, inherited, clear=True):
@@ -104,6 +106,25 @@ class PersonalLiveCliTests(unittest.TestCase):
             self.assertEqual(os.environ["MODEL_MAX_RETRIES"], "0")
             self.assertEqual(os.environ["MODEL_RETRY_BACKOFF_SECONDS"], "0.5")
             self.assertEqual(os.environ["MODEL_MAX_TOKENS"], "1500")
+            self.assertNotIn("MODEL_THINKING_TYPE", os.environ)
+            self.assertNotIn("MODEL_REASONING_EFFORT", os.environ)
+
+    def test_other_providers_do_not_receive_deepseek_thinking_extension(self):
+        for endpoint, model in (
+            ("https://provider.example/v1/chat/completions", "deepseek-v4-flash"),
+            ("https://api.deepseek.com.evil.test/chat/completions", "deepseek-v4-flash"),
+            ("https://api.deepseek.com/chat/completions", "other-model"),
+        ):
+            with self.subTest(endpoint=endpoint, model=model):
+                with patch.dict(os.environ, {"MODEL_THINKING_TYPE": "enabled", "MODEL_REASONING_EFFORT": "high"}, clear=True):
+                    configure_runtime(ModelConfig("fake-key", endpoint, model, "test"))
+                    self.assertNotIn("MODEL_THINKING_TYPE", os.environ)
+                    self.assertNotIn("MODEL_REASONING_EFFORT", os.environ)
+
+    def test_runtime_summary_does_not_claim_a_failed_experiment_is_default(self):
+        config = ModelConfig("fake-key", "https://api.deepseek.com/chat/completions", "deepseek-v4-flash", "test")
+        self.assertIn("推理模式：供应商默认", config_summary(config))
+        self.assertNotIn("fake-key", config_summary(config))
 
 
 if __name__ == "__main__":

@@ -14,6 +14,7 @@ from fastapi.responses import FileResponse
 from pydantic import BaseModel, ConfigDict, Field
 
 from rag_observability import append_rag_trace
+from structured_extraction import StructuredExtractionError
 from service_factory import (
     DEFAULT_RERANKER_MODEL,
     ROOT,
@@ -94,6 +95,8 @@ class AskResponse(BaseModel):
     answer_mode: str
     market_analysis: dict[str, Any] | None
     model_usage: dict[str, int] | None
+    condition_comparison: dict[str, Any] | None = None
+    structured_extraction: dict[str, Any] | None = None
 
 
 def create_app(
@@ -189,6 +192,9 @@ def create_app(
             raise HTTPException(status_code=504, detail="RAG request timed out") from error
         except ValueError as error:
             raise HTTPException(status_code=422, detail=str(error)) from error
+        except StructuredExtractionError as error:
+            logger.warning("structured candidate rejected: %s", error.failure_type)
+            raise HTTPException(status_code=503, detail=dependency_failure_detail(error)) from None
         except RuntimeError as error:
             logger.exception("RAG dependency failed")
             raise HTTPException(
@@ -239,6 +245,8 @@ def create_app(
             "answer_mode": getattr(result, "answer_mode", "rag"),
             "market_analysis": getattr(result, "market_analysis", None),
             "model_usage": getattr(result, "model_usage", None),
+            "condition_comparison": getattr(result, "condition_comparison", None),
+            "structured_extraction": getattr(result, "structured_extraction", None),
         }
 
     return app

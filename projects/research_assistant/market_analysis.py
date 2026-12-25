@@ -16,11 +16,13 @@ from typing import Any, Protocol
 from urllib.parse import urlsplit
 
 from analyze_learning_alignment import classify_role, is_independent_page, tags
+from job_intent import IntentKind, plan_query
 from grounded_service import (
     Citation,
     GroundedAnswer,
     REFUSAL_TEXT,
-    rewrite_follow_up,
+    GroundedRAGService,
+    unsupported_comparison,
     validate_filters,
     validate_question,
 )
@@ -33,56 +35,6 @@ class _ChunkLike(Protocol):
     text: str
     metadata: Mapping[str, str]
 
-
-_MARKET_TERMS = (
-    "高频",
-    "中频",
-    "低频",
-    "占比",
-    "频率",
-    "频次",
-    "统计",
-    "整体",
-    "总体",
-    "全量",
-    "全市场",
-    "行业",
-    "市场需求",
-    "最常见",
-    "常不常",
-    "多少次",
-    "多少个岗位",
-    "几条岗位",
-    "普遍",
-    "硬性",
-    "加分项",
-    "核心技术",
-    "核心能力",
-)
-
-_EVIDENCE_QUESTION_TERMS = (
-    "哪个岗位",
-    "哪些岗位",
-    "哪一个岗位",
-    "哪条岗位",
-    "岗位原文",
-    "职位原文",
-    "原文证据",
-)
-
-_STATISTICAL_TERMS = (
-    "高频",
-    "中频",
-    "低频",
-    "占比",
-    "频率",
-    "频次",
-    "统计",
-    "最常见",
-    "多少次",
-    "多少个岗位",
-    "几条岗位",
-)
 
 _FOCUS_SKILL_ALIASES: tuple[tuple[str, tuple[str, ...]], ...] = (
     ("BM25", ("bm25",)),
@@ -269,17 +221,23 @@ class MarketAwareJobService:
             raise ValueError("top_k must be between 1 and 5")
         cleaned_question = validate_question(question)
         normalized_filters = validate_filters(filters)
-        resolved_query = rewrite_follow_up(cleaned_question, previous_query)
-        if not is_market_analysis_question(resolved_query):
-            return self._get_rag_service().answer(
-                question,
-                top_k=top_k,
-                filters=normalized_filters,
-                previous_query=previous_query,
-            )
-
         started = perf_counter()
+        plan = plan_query(cleaned_question, previous_query, normalized_filters)
+        resolved_query = plan.resolved_query
+        if plan.kind is IntentKind.REJECT:
+            return unsupported_comparison(cleaned_question, resolved_query)
+        if plan.kind is not IntentKind.MARKET:
+            service = self._get_rag_service()
+            if isinstance(service, GroundedRAGService):
+                return service._answer_planned(plan, top_k, normalized_filters, started)
+            # Preserve the public answer interface for injected backends.
+            return service.answer(question, top_k=top_k, filters=normalized_filters, previous_query=previous_query)
+
         mentioned_cities = sorted(city for city in ALLOWED_CITIES if city in resolved_query)
+        if (len(mentioned_cities) == 1 and "city" in normalized_filters
+                and normalized_filters["city"] != mentioned_cities[0]
+                and not normalized_filters.get("company")):
+            raise ValueError("问题中的地点与城市筛选不一致，请指定同一城市。")
         if "city" not in normalized_filters:
             if len(mentioned_cities) > 1:
                 raise ValueError("market analysis currently supports one city per request; set the city filter")
@@ -317,16 +275,7 @@ class MarketAwareJobService:
 
 
 def is_market_analysis_question(question: str) -> bool:
-    normalized = " ".join(question.lower().split())
-    asks_for_specific_evidence = any(term in normalized for term in _EVIDENCE_QUESTION_TERMS)
-    asks_for_statistics = any(term in normalized for term in _STATISTICAL_TERMS)
-    if asks_for_specific_evidence and not asks_for_statistics:
-        return False
-    if any(term.lower() in normalized for term in _MARKET_TERMS):
-        return True
-    asks_for_skill_set = any(term in normalized for term in ("哪些技能", "什么技能", "哪些能力", "什么能力"))
-    has_job_scope = any(term in normalized for term in ("岗位", "职位", "招聘"))
-    return asks_for_skill_set and has_job_scope
+    return plan_query(question).kind is IntentKind.MARKET
 
 
 def extract_focus_skills(question: str) -> tuple[str, ...]:

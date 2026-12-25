@@ -40,6 +40,8 @@ def create_job_service(
     reranker: Any | None = None,
     rerank_candidate_k: int | None = None,
     market_analysis_enabled: bool = True,
+    condition_extractor: Any | None = None,
+    condition_audit_sink: Any | None = None,
 ) -> GroundedRAGService | MarketAwareJobService:
     allowed_strategies = {"lexical", "vector", "hybrid", "vector_rerank", "hybrid_rerank"}
     if strategy not in allowed_strategies:
@@ -61,6 +63,8 @@ def create_job_service(
             model_name=model_name, index_path=index_path, embedder=embedder,
             reranker_model_name=reranker_model_name, reranker=reranker,
             rerank_candidate_k=selected_candidate_k,
+            condition_extractor=condition_extractor,
+            condition_audit_sink=condition_audit_sink,
         )
 
     if market_analysis_enabled:
@@ -121,6 +125,8 @@ def _build_rag_service(
     reranker_model_name: str,
     reranker: Any | None,
     rerank_candidate_k: int,
+    condition_extractor: Any | None = None,
+    condition_audit_sink: Any | None = None,
 ) -> GroundedRAGService:
     router = _build_retriever(
         chunks,
@@ -133,7 +139,8 @@ def _build_rag_service(
         rerank_candidate_k=rerank_candidate_k,
     )
     generator = _create_generator(generator_mode)
-    return GroundedRAGService(router, generator)
+    return GroundedRAGService(router, generator, condition_extractor=condition_extractor,
+                              condition_audit_sink=condition_audit_sink)
 
 
 def _build_retriever(
@@ -214,6 +221,22 @@ def _create_generator(mode: str) -> Any:
         max_retries=max_retries,
         retry_backoff_seconds=retry_backoff_seconds,
         max_tokens=max_tokens,
+        thinking_type=_model_thinking_type(),
+        reasoning_effort=_model_reasoning_effort(),
     )
     return ModelGroundedGenerator(model)
+
+
+def _model_thinking_type() -> str | None:
+    value = os.getenv("MODEL_THINKING_TYPE", "").strip()
+    if value not in {"", "enabled", "disabled"}:
+        raise RuntimeError("MODEL_THINKING_TYPE must be enabled, disabled or empty")
+    return value or None
+
+
+def _model_reasoning_effort() -> str | None:
+    value = os.getenv("MODEL_REASONING_EFFORT", "").strip()
+    if value not in {"", "low", "high", "max"}:
+        raise RuntimeError("MODEL_REASONING_EFFORT must be low, high, max or empty")
+    return value or None
 

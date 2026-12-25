@@ -42,6 +42,7 @@ class OpenAICompatibleModel:
     sleeper: Callable[[float], None] = sleep
     max_tokens: int | None = None
     thinking_type: str | None = None
+    reasoning_effort: str | None = None
 
     def __post_init__(self) -> None:
         if self.timeout_seconds <= 0:
@@ -54,6 +55,8 @@ class OpenAICompatibleModel:
             raise ValueError("max_tokens must be positive")
         if self.thinking_type not in {None, "enabled", "disabled"}:
             raise ValueError("thinking_type must be enabled, disabled or None")
+        if self.reasoning_effort not in {None, "low", "high", "max"}:
+            raise ValueError("reasoning_effort must be low, high, max or None")
 
     def respond(self, messages: list[dict[str, Any]], tools: list[dict[str, Any]]) -> ModelResponse:
         payload = {
@@ -66,6 +69,8 @@ class OpenAICompatibleModel:
             payload["max_tokens"] = self.max_tokens
         if self.thinking_type is not None:
             payload["thinking"] = {"type": self.thinking_type}
+        if self.reasoning_effort is not None:
+            payload["reasoning_effort"] = self.reasoning_effort
         request = Request(
             self.endpoint,
             data=json.dumps(payload, ensure_ascii=False).encode("utf-8"),
@@ -186,11 +191,11 @@ class OpenAICompatibleModel:
                     usage=usage,
                 )
             except (KeyError, TypeError, json.JSONDecodeError, ValueError) as exc:
-                raise ModelAPIError("model API returned an invalid tool call") from exc
+                raise ModelAPIError("model API returned an invalid tool call", usage=usage) from exc
 
         content = message.get("content")
         if not isinstance(content, str) or not content:
-            raise ModelAPIError("model API returned neither content nor a tool call")
+            raise ModelAPIError("model API returned neither content nor a tool call", usage=usage)
         return ModelResponse(content=content, usage=usage)
 
     @staticmethod
@@ -203,4 +208,8 @@ class OpenAICompatibleModel:
         for key, value in raw_usage.items():
             if isinstance(key, str) and isinstance(value, int) and not isinstance(value, bool):
                 usage[key] = value
+        details = raw_usage.get("completion_tokens_details")
+        reasoning_tokens = details.get("reasoning_tokens") if isinstance(details, dict) else None
+        if isinstance(reasoning_tokens, int) and not isinstance(reasoning_tokens, bool) and reasoning_tokens >= 0:
+            usage["reasoning_tokens"] = reasoning_tokens
         return usage or None

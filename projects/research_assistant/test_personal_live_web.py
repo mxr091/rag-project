@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import os
+from html.parser import HTMLParser
 import unittest
 from unittest.mock import Mock, patch
 
@@ -18,6 +19,27 @@ from personal_live_web import (
 
 
 class PersonalLiveWebTests(unittest.TestCase):
+    def test_builtin_condition_examples_match_supported_and_rejected_routes(self):
+        from condition_comparison import query_route
+
+        class Examples(HTMLParser):
+            def __init__(self):
+                super().__init__()
+                self.questions = {}
+
+            def handle_starttag(self, tag, attrs):
+                attrs = dict(attrs)
+                if tag == "button" and attrs.get("data-scenario"):
+                    self.questions[attrs["data-scenario"]] = attrs["data-question"]
+
+        app = create_app(strategy="lexical")
+        parser = Examples()
+        with TestClient(app) as client:
+            parser.feed(client.get("/").text)
+        self.assertEqual(query_route(parser.questions["condition-comparison"]), "supported")
+        self.assertEqual(query_route(parser.questions["unsupported-condition"]), "unsupported")
+        self.assertIsNone(app.state.service)
+
     def test_root_serves_personal_playground_without_loading_rag(self):
         app = create_app(strategy="lexical")
         client = TestClient(app)
@@ -44,6 +66,8 @@ class PersonalLiveWebTests(unittest.TestCase):
             self.assertEqual(os.environ["MODEL_NAME"], "deepseek-v4-flash")
             self.assertEqual(os.environ["MODEL_MAX_RETRIES"], "0")
             self.assertEqual(os.environ["MODEL_MAX_TOKENS"], "1500")
+            self.assertNotIn("MODEL_THINKING_TYPE", os.environ)
+            self.assertNotIn("MODEL_REASONING_EFFORT", os.environ)
 
         self.assertIs(app, factory.return_value)
         factory.assert_called_once_with(

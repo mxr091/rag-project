@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "evidence_kind": "hand-authored synthetic contract fixtures; not provider outputs or semantic accuracy labels",
+  "question": "找出同时要求 RAG、Python 和部署能力的岗位，比较它们的职责差异；没有证据的内容不要推断。",
+  "sources": [
+    {"id": "fixture-direct", "title": "直接要求合成示例", "skills": "Python、RAG", "duties": "建设知识库并推进生产级部署", "requirements": "具备模型部署经验"},
+    {"id": "fixture-qualified", "title": "限定要求合成示例", "skills": "Python/Java、RAG", "duties": "开发企业知识库", "requirements": "模型部署为加分项"},
+    {"id": "fixture-missing", "title": "缺失部署合成示例", "skills": "Python、RAG、FastAPI", "duties": "开发业务工具并优化RAG", "requirements": "Python API和技术文档"}
+  ],
+  "base_reply": {
+    "schema_version": 1,
+    "rows": [
+      {"citation": 1, "reviewed_units": ["1.skills", "1.duties", "1.requirements"], "checks": {
+        "RAG": {"status": "required", "evidence_units": ["1.skills"]},
+        "Python": {"status": "required", "evidence_units": ["1.skills"]},
+        "部署": {"status": "required", "evidence_units": ["1.duties", "1.requirements"]}
+      }},
+      {"citation": 2, "reviewed_units": ["2.skills", "2.duties", "2.requirements"], "checks": {
+        "RAG": {"status": "required", "evidence_units": ["2.skills"]},
+        "Python": {"status": "alternative", "evidence_units": ["2.skills"]},
+        "部署": {"status": "preferred", "evidence_units": ["2.requirements"]}
+      }},
+      {"citation": 3, "reviewed_units": ["3.skills", "3.duties", "3.requirements"], "checks": {
+        "RAG": {"status": "required", "evidence_units": ["3.skills", "3.duties"]},
+        "Python": {"status": "required", "evidence_units": ["3.skills", "3.requirements"]},
+        "部署": {"status": "unknown", "evidence_units": []}
+      }}
+    ]
+  },
+  "cases": [
+    {"id": "complete_proposals", "mutations": [], "expected_groups": ["条件满足", "存在择一或加分限定", "证据不足"]},
+    {"id": "qualified_promoted", "mutations": [{"path": ["rows", 1, "checks", "部署", "status"], "value": "required"}], "expected_failure": "structured_qualifier_guard"},
+    {"id": "source_omitted", "mutations": [{"path": ["rows"], "value": []}], "expected_failure": "structured_contract_validation"},
+    {"id": "cross_source_units", "mutations": [{"path": ["rows", 0, "checks", "Python", "evidence_units"], "value": ["2.skills"]}], "expected_failure": "structured_contract_validation"},
+    {"id": "clipped_qualifier", "mutations": [{"path": ["rows", 1, "checks", "部署", "quote"], "value": "部署"}], "expected_failure": "structured_contract_validation"},
+    {"id": "complete_json_but_truncated", "mutations": [], "finish_reason": "length", "usage": {"completion_tokens": 1500}, "expected_failure": "output_truncated"},
+    {"id": "invalid_json", "mutations": [], "raw_response": "{", "expected_failure": "structured_contract_validation"},
+    {"id": "replay_input_mismatch", "mutations": [], "wrong_prompt_hash": true, "expected_failure": "structured_replay_mismatch"},
+    {"id": "conflicting_evidence", "source_overrides": [{"index": 0, "field": "requirements", "value": "模型部署经验；不要求Python"}],
+     "mutations": [{"path": ["rows", 0, "checks", "Python", "status"], "value": "conflict"}, {"path": ["rows", 0, "checks", "Python", "evidence_units"], "value": ["1.skills", "1.requirements"]}],
+     "expected_groups": ["证据不足", "存在择一或加分限定", "证据不足"]}
+  ]
+}

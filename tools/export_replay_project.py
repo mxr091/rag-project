@@ -10,13 +10,15 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 PROJECT = "projects/research_assistant/"
-CORE = """api.py assistant.py agent_loop.py cli.py document.py grounded_service.py
+CORE = """api.py assistant.py agent_loop.py cli.py document.py grounded_service.py condition_comparison.py requirement_parser.py job_intent.py condition_evaluation.py
+structured_extraction.py run_structured_extraction_replay.py test_structured_extraction.py STRUCTURED_EXTRACTION.md
 service_factory.py market_analysis.py analyze_learning_alignment.py retriever.py vector_retriever.py retrieval_pipeline.py
 reranker.py prompt.py security.py rag_observability.py observability.py rag_workflow.py
 langgraph_workflow.py rag_evaluation.py rerank_evaluation.py job_vector_cli.py
 job_dataset_pipeline.py backend_api.py backend_cli.py pdf_api.py pdf_cli.py demo_replay.py
 personal_live_cli.py personal_live_web.py personal_live_web.html run_live_web_scenarios.py
 test_demo_replay.py test_personal_live_cli.py test_personal_live_web.py test_live_web_scenarios.py
+test_condition_comparison.py test_condition_evaluation.py test_requirement_parser.py test_job_intent.py test_grounded_service.py
 backend-alembic.ini .env.example requirements-api.txt requirements-backend.txt
 requirements-embedding.txt requirements-live.txt requirements-workflow.txt requirements-pdf.txt
 requirements-pdf-test.txt""".split()
@@ -24,7 +26,8 @@ SUBMODULES = {
     "job_backend": "__init__.py contracts.py corpus.py database.py evaluation.py models.py repository.py".split(),
     "pdf_module": "__init__.py chunks.py config.py parser.py retrieval.py service.py store.py".split(),
     "backend_migrations": ["env.py", "versions/backend_0001.py"],
-    "demo": ["index.html", "replay.json", "selected_sources.json", "page.html", "README.md"],
+    "demo": ["index.html", "replay.json", "selected_sources.json", "condition_examples.json", "page.html", "README.md"],
+    "eval": ["condition_challenge_cases.json", "condition_challenge_v2_cases.json", "condition_challenge_v3_cases.json", "condition_evaluation_record.json", "structured_extraction_replay.json"],
 }
 
 
@@ -38,11 +41,15 @@ def public_mapping():
                    "START_LIVE_RAG_WEB.cmd": "启动真实岗位RAG测试.cmd",
                    "docs/LIVE_WEB_VALIDATION_2026-09-26.md":
                        "notes/2026-09-26-live-web-scenario-validation.md",
+                   "docs/CONDITION_COMPARISON_VALIDATION.md":
+                       PROJECT + "demo/CONDITION_COMPARISON_VALIDATION.md",
                    "tools/export_replay_project.py": "tools/export_replay_project.py",
                    "tools/validate_replay_export.py": "tools/validate_replay_export.py",
                    "experiments/01-minimal-agent/agent_loop.py": "experiments/01-minimal-agent/agent_loop.py",
                    "experiments/02-openai-compatible-adapter/openai_compatible.py":
                        "experiments/02-openai-compatible-adapter/openai_compatible.py"})
+    # Re-export uses the canonical README/LICENSE fallback below. Keeping their
+    # build-source copies under demo/ would give README links the wrong base.
     return result
 
 
@@ -70,6 +77,8 @@ def export_project(destination, source_root=ROOT):
     for relative, origin in mapping.items():
         path = source_root / origin
         if not path.exists():
+            # An extracted public checkout already uses destination names for
+            # selected docs and launchers; allow it to reproduce the same bundle.
             path = source_root / relative
         if path.is_symlink() or not path.resolve().is_relative_to(source_root):
             raise ValueError("source must be an ordinary file inside the project")
@@ -84,9 +93,24 @@ def export_project(destination, source_root=ROOT):
     digest = sha256(json.dumps(selected, ensure_ascii=False, sort_keys=True).encode()).hexdigest()
     if replay["source_sha256"] != digest:
         raise ValueError("selected sources changed; regenerate the replay first")
+    condition = next((case for case in replay["cases"] if case["id"] == "condition-check"), None)
+    if not condition or condition.get("fixture_sha256") != sha256(contents[PROJECT + "demo/condition_examples.json"]).hexdigest():
+        raise ValueError("condition examples changed; regenerate the replay first")
+    record = json.loads(contents[PROJECT + "eval/condition_evaluation_record.json"])
+    implementation_files = {name: sha256(contents[PROJECT + name]).hexdigest()
+                            for name in ("condition_comparison.py", "requirement_parser.py", "job_intent.py")}
+    implementation_sha = sha256(json.dumps(implementation_files, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+    if (record["records"][-1]["implementation_sha256"] != implementation_sha or
+            record["records"][-1].get("implementation_files_sha256") != implementation_files):
+        raise ValueError("condition code changed after recorded evaluation")
+    frozen_datasets = {sha256(contents[PROJECT + "eval/" + name]).hexdigest()
+                       for name in ("condition_challenge_cases.json", "condition_challenge_v2_cases.json", "condition_challenge_v3_cases.json")}
+    if any(item["dataset_sha256"] not in frozen_datasets for item in record["records"]):
+        raise ValueError("condition challenge changed after recorded evaluation")
     for name, expected in replay["code_sha256"].items():
         if sha256(contents[PROJECT + name]).hexdigest() != expected:
             raise ValueError("recorded source changed; regenerate the replay first")
+    # The manifest and embedded replay bind the original bytes across Git checkouts.
     contents[".gitattributes"] = b"* -text\n"
     contents[".gitignore"] = (
         b".venv/\n__pycache__/\n*.py[cod]\n.env\n.env.*\n!.env.example\n"

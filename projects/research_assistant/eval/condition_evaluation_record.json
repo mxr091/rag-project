@@ -1,0 +1,149 @@
+{
+  "schema_version": 1,
+  "scope": "AI constructed fixed probes, not human gold. v1/v2/v3 holdout acceptance all failed exact acceptance. Old failures became the next version development cases. v3 held out cases were not used for tuning. Archived baseline control used the same v3 cases after the new parser was sealed. New fingerprints cover facade and parser dependency.",
+  "records": [
+    {
+      "split": "dev",
+      "dataset_sha256": "aefb238a2bd85565c7f6447ba2ec67600d7a3c9611598b621ddc5f435747a07b",
+      "implementation_sha256": "a1d974a8a7fd3c1b02b970871e86ae4f140738c2538e37e8d706b1dbcc97cdb1",
+      "total": 16,
+      "exact_passed": 11,
+      "unsafe_overclaims": 0,
+      "passed": false,
+      "record_name": "challenge-dev-before-20261106.json",
+      "original_report_sha256": "4ca68f720bf74a3817d67b9938b7a31740f1ff3d7049902e424df872417fa11c"
+    },
+    {
+      "split": "dev",
+      "dataset_sha256": "aefb238a2bd85565c7f6447ba2ec67600d7a3c9611598b621ddc5f435747a07b",
+      "implementation_sha256": "2c081a2ec26aa8838e194b042297e77f3f0e0afa413706e67540a91fafbf7cc1",
+      "total": 16,
+      "exact_passed": 16,
+      "unsafe_overclaims": 0,
+      "passed": true,
+      "record_name": "challenge-dev-after-20261106.json",
+      "original_report_sha256": "6f2a2d9dffe28c9078bd781063c7858ff5b22ddc6e7303c3dd104d9e17fd8aa6"
+    },
+    {
+      "split": "holdout",
+      "dataset_sha256": "aefb238a2bd85565c7f6447ba2ec67600d7a3c9611598b621ddc5f435747a07b",
+      "implementation_sha256": "2c081a2ec26aa8838e194b042297e77f3f0e0afa413706e67540a91fafbf7cc1",
+      "total": 8,
+      "exact_passed": 3,
+      "unsafe_overclaims": 1,
+      "passed": false,
+      "record_name": "challenge-holdout-once-20261106.json",
+      "original_report_sha256": "059d7f0e34b6ba7177ac95b01e471331714e5bba74369a79b57d1dbbc37e0c53"
+    },
+    {
+      "split": "dev",
+      "dataset_sha256": "23c07f627a70d0e0d0a9d8fc575e94a8c5cb64f844f21bdf680edc16a7c42ae6",
+      "implementation_sha256": "7d1e6af79b147746f7245786019ea545c180909df7fc85ecf87ea83d411cb847",
+      "total": 24,
+      "exact_passed": 24,
+      "unsafe_overclaims": 0,
+      "passed": true,
+      "record_name": "challenge-v2-dev-20261106.json",
+      "original_report_sha256": "c0c2610b20a3b8536489c719db19949cd5346d6846e9ac68544e6261a029c67f"
+    },
+    {
+      "split": "holdout",
+      "dataset_sha256": "23c07f627a70d0e0d0a9d8fc575e94a8c5cb64f844f21bdf680edc16a7c42ae6",
+      "implementation_sha256": "7d1e6af79b147746f7245786019ea545c180909df7fc85ecf87ea83d411cb847",
+      "total": 8,
+      "exact_passed": 2,
+      "unsafe_overclaims": 0,
+      "passed": false,
+      "record_name": "challenge-v2-holdout-once-20261106.json",
+      "original_report_sha256": "10d11a4ec6094549d708616cec0e75ea00537a89c0d4dae3cfe10e56e83f5805"
+    },
+    {
+      "split": "holdout",
+      "dataset_sha256": "532ca0b87226683fb9afc933d50f9ad8e39055c5e65da6540ea67ed60da11831",
+      "implementation_sha256": "7d1e6af79b147746f7245786019ea545c180909df7fc85ecf87ea83d411cb847",
+      "total": 12,
+      "exact_passed": 4,
+      "unsafe_overclaims": 0,
+      "passed": false,
+      "record_name": "challenge-v3-archived-baseline-20261107.json",
+      "original_report_sha256": "468d0c1fdd5d56f16585f1ae88035b6dcc6d178417b854dff649a5c9a700a9b8",
+      "protocol": "Archived parser evaluated after new parser was sealed; same frozen v3 holdout and labels; not a new holdout and not used for tuning."
+    },
+    {
+      "split": "dev",
+      "dataset_sha256": "532ca0b87226683fb9afc933d50f9ad8e39055c5e65da6540ea67ed60da11831",
+      "implementation_sha256": "7d1e6af79b147746f7245786019ea545c180909df7fc85ecf87ea83d411cb847",
+      "total": 32,
+      "exact_passed": 26,
+      "unsafe_overclaims": 0,
+      "passed": false,
+      "record_name": "challenge-v3-dev-before-20261107.json",
+      "original_report_sha256": "d79e0413425c98b63ff8ca93f7ab8c1539f99aa09e17e2a2a89d10a703b58403"
+    },
+    {
+      "split": "dev",
+      "dataset_sha256": "532ca0b87226683fb9afc933d50f9ad8e39055c5e65da6540ea67ed60da11831",
+      "implementation_sha256": "0df473dd2f9b54ca025c562641c5ae85784a31819604f8ab61a08c1cd08413f8",
+      "total": 32,
+      "exact_passed": 32,
+      "unsafe_overclaims": 0,
+      "passed": true,
+      "record_name": "challenge-v3-dev-final-b-20261107.json",
+      "original_report_sha256": "4988c5ee3086cafa69140936f2a3cc1b67382983c8bec6000c643254d819ae57",
+      "implementation_files_sha256": {
+        "condition_comparison.py": "66bd93988e799cd94ee30fcee1efdc0c8326563576eb9e38d2abc0fe8c3a386f",
+        "requirement_parser.py": "08f5b658ec6e473e0b3c02a49e9d6c75c8d40eb78fb69cb114ca4ac361d680be"
+      }
+    },
+    {
+      "split": "holdout",
+      "dataset_sha256": "532ca0b87226683fb9afc933d50f9ad8e39055c5e65da6540ea67ed60da11831",
+      "implementation_sha256": "0df473dd2f9b54ca025c562641c5ae85784a31819604f8ab61a08c1cd08413f8",
+      "total": 12,
+      "exact_passed": 8,
+      "unsafe_overclaims": 0,
+      "passed": false,
+      "record_name": "challenge-v3-holdout-once-20261107.json",
+      "original_report_sha256": "ec6101dd16cd6c935b91b22a9fc31217c9cc51f1bd86d0948d8d67e8134c9b2c",
+      "implementation_files_sha256": {
+        "condition_comparison.py": "66bd93988e799cd94ee30fcee1efdc0c8326563576eb9e38d2abc0fe8c3a386f",
+        "requirement_parser.py": "08f5b658ec6e473e0b3c02a49e9d6c75c8d40eb78fb69cb114ca4ac361d680be"
+      }
+    },
+    {
+      "schema_version": 1,
+      "evaluated_at": "2026-12-25T14:57:36.151178+00:00",
+      "dataset_sha256": "532ca0b87226683fb9afc933d50f9ad8e39055c5e65da6540ea67ed60da11831",
+      "implementation_sha256": "cd981892803f256d220eba271f7da116b82d504da219e247f85609f0e030a02f",
+      "implementation_files_sha256": {
+        "condition_comparison.py": "c0614a76eec159487c0f481acb5cd238488e54457a0f7205b18835d3254ec649",
+        "requirement_parser.py": "ad37e2d7ee98c14a7cf4edce78db2bf5327b79d4cab1c3820a488686d035895f",
+        "job_intent.py": "ff601753f13e0eeab5a464231b6cbb8f3bf2462cdc80b1bfabd30079e77daf89"
+      },
+      "provenance": {
+        "author_type": "AI semantic reviewer",
+        "construction": "AI审查构造的第三版自然表达挑战集；新holdout标签在本版运行前冻结，不是人工金标、随机生产样本或开放世界准确率样本。",
+        "prior_context": "作者曾审查早期有限语法、固定案例，并构造v1/v2；已获知v1/v2单次holdout失败事实。本次构造v3未读取或运行当前解析器，未依据实现输出修改标签。",
+        "dev_policy": "继承v2全部32项，保留ID、文本、预期标签和rationale，仅将副本split设为dev；这些案例全部属于已见开发资料，包含v1/v2已暴露holdout。",
+        "holdout_policy": "12项新holdout仅在v3开发结束后单次验收；不得按失败样本继续修改本版规则后宣称holdout改善，不得改标签迁就实现；若继续开发应另建新版本并保留本版结果。",
+        "interpretation": "required只用于当前岗位直接要求或承担的能力；preferred用于明确加分/可选；alternative用于明确择一；negated用于明确非必需或不承担；unknown用于缺失、主体不归属或语义指代不充分。不同对象的限定不得互相传播。",
+        "scope": "evidence每项均为一个合成岗位的完整字段值；不得跨案例补齐条件。query标签描述意图应否进入三条件核对，而不是当前解析器支持情况。",
+        "parent_dataset": "condition_challenge_v2_cases.json",
+        "parent_dataset_sha256": "23c07f627a70d0e0d0a9d8fc575e94a8c5cb64f844f21bdf680edc16a7c42ae6",
+        "v1_experiment_status": "closed_after_single_holdout_failure; original JSON and reports preserved",
+        "new_holdout_design": "新结构覆盖中性明确要求和实际任务谓词、不同对象局部限定、语言共同必需与择一、明确列表回指、第三方部署主体、部署相关线索不足，以及自然合取查询、额外筛选和明确非筛选意图。",
+        "v2_experiment_status": "closed_after_single_holdout_failure; original JSON and reports preserved"
+      },
+      "split": "all",
+      "real_api_calls": 0,
+      "total": 44,
+      "exact_passed": 44,
+      "unsafe_overclaims": 0,
+      "passed": true,
+      "record_name": "v3-public-regression.json",
+      "original_report_sha256": "c637ca99858aa5fc4b941d700564881cc7a95362381227fc63bb05a580f63151",
+      "purpose": "Previously seen v3 regression only, not a new holdout",
+      "version": "v0.3.0-preview.1"
+    }
+  ]
+}
