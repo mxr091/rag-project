@@ -1,23 +1,49 @@
 # 岗位需求 RAG 分析助手
 
-**v0.3.0-preview.1 · 预览版**　默认入口现在统一识别问题意图，三项条件比较可以回查原文里的技能、限定词和职责。本版还修复了两类已知的证据漏判。[查看版本变化与验证边界](docs/CONDITION_COMPARISON_VALIDATION.md)
+**v0.3.0-preview.1　同一份岗位摘要里，出现三个技术词，就等于三项都必需吗？**
 
-一个证据优先、可评测、会在证据不足时拒答的 Python RAG 项目。它覆盖岗位数据导入、BM25 / 向量 / 混合检索、Cross-Encoder 重排、真实模型回答、引用校验、评测后端，以及原生 PDF 证据问答。
+这个预览版把用户问题和岗位原文分开解析。先识别要找的岗位及条件，再逐条核对每个词的原文、限定和职责，避免把不同岗位的要求拼在一起。
 
-公开包采用“离线回放 + 自备数据的真实链路”两层交付：可以先零配置查看结果，再决定是否安装模型依赖和调用自己的付费 API。
-
-条件核对只覆盖本次检索到的完整摘要。它保留择一、加分、否定和证据不足等状态，拒绝识别出的额外限制。复杂表达仍可能误判，本版尚未通过新一轮独立质量验收。[结构化抽取实验](projects/research_assistant/STRUCTURED_EXTRACTION.md)默认关闭。
+[下载预览版 ZIP](https://github.com/mxr091/rag-project/archive/refs/tags/v0.3.0-preview.1.zip) · [稳定版与版本对照](https://github.com/mxr091/rag-project) · [评测和失败案例](docs/CONDITION_COMPARISON_VALIDATION.md) · [运行自己的数据](#用自己的资料运行)
 
 ## 30 秒体验
 
-下载并解压后，直接用浏览器打开根目录的 [OPEN_DEMO.html](OPEN_DEMO.html)。
+解压后双击 `OPEN_DEMO.html`，选择 **加分与必需，分开核对**。先看处理结果，再切到证据来源。无需模型、密钥或服务器。
 
-- 无需安装 Python、无需服务器、无需 API Key。
-- 可以查看岗位检索、无证据拒答、评估复查、条件核对和 PDF 问答案例。
-- 岗位、后端和明确标注的合成条件反例由本机代码实际执行；PDF 案例来自一条历史真实模型记录。
-- 这是固定回放，不接受任意新问题，也不代表岗位当前仍开放。
+> 找出同时要求 RAG、Python 和部署能力的岗位，比较它们的职责差异。
 
-可按[三场景演示脚本](projects/research_assistant/demo/README.md#三场景演示脚本)依次查看有来源的岗位摘录、当前候选条件比较和无证据拒答。个人真实网页另有规范比较与额外条件拒绝示例；页面显示模式和本次候选范围，普通问答可能付费。回放中的关键词摘录不冒充真实模型回答，已有PDF真实记录保留原日期。
+| 本次检索候选 | 原文里的关键线索 | 判断 |
+|---|---|---|
+| 直接要求示例 | RAG、Python、模型部署经验 | 条件满足 |
+| 择一与加分示例 | Python/Java，模型部署为加分项 | 语言有选择，部署属于加分 |
+| 部署缺证据示例 | RAG、Python API | 缺少部署依据 |
+
+只有第一条明确满足三项。系统保留其他两条及其不足，不会凭空补出第二个满足条件的岗位来比较职责。
+
+[合成摘要](projects/research_assistant/demo/condition_examples.json) · [带原文位置的回放](projects/research_assistant/demo/replay.json) · [三场景演示脚本](projects/research_assistant/demo/README.md#三场景演示脚本)
+
+## 从问题到证据
+
+```mermaid
+flowchart TD
+    Q["当前问题与上轮查询"] --> I{"识别任务、对象和限制"}
+    I -->|统计| M["遍历合格样本，计算频次"]
+    I -->|不支持的比较| X["拒绝，保留原因"]
+    I -->|岗位证据或同岗比较| R["按筛选条件召回，可选重排"]
+    R --> K{"可用候选与任务类型"}
+    K -->|没有证据| X
+    K -->|普通问答| G["摘录或模型回答，核对引用"]
+    K -->|三项比较| B["逐岗绑定技能、限定词及原文位置"]
+    B --> D["按状态分组，摘引职责"]
+```
+
+[意图识别](projects/research_assistant/job_intent.py) → [入口分流](projects/research_assistant/market_analysis.py) → [证据筛选](projects/research_assistant/grounded_service.py) → [原文限定](projects/research_assistant/requirement_parser.py) → [同岗分组](projects/research_assistant/condition_comparison.py)
+
+### 如何验证
+
+- 在项目目录运行 `python -m unittest test_job_intent test_requirement_parser`，分别看问法和原文限定的回归。完整安装与测试见[测试与净室验证](#测试与净室验证)。
+- 上一轮同题盲测中，意图路由与默认入口有提升，证据判定两版均为 **8/10**。本预览版修复两处已知漏判，尚未另做新题验收。完整结果与限制见[评测说明](docs/CONDITION_COMPARISON_VALIDATION.md)。
+- 五个回放案例均为固定材料。条件核对使用合成摘要和本地规则，普通岗位回放使用关键词检索与摘录，PDF 来自一次历史模型记录。仅对本次候选负责，无法确认岗位仍在招聘。[结构化抽取实验](projects/research_assistant/STRUCTURED_EXTRACTION.md)默认关闭。
 
 ## 项目亮点
 
@@ -33,31 +59,21 @@
 | 持久化后端 | SQLAlchemy、迁移、幂等重放、乐观锁复查 | 演示使用 SQLite；不能冒充 PostgreSQL 生产验证 |
 | PDF 证据问答 | 页码、坐标、范围检索、原文数值检查 | 不含扫描 OCR、通用图形理解或跨页表格合并 |
 
-## 从问题到证据
-
-```text
-问题与上一轮查询 → 解析意图
-  ├─ 统计 → 遍历合格样本，返回分母、频次和代表来源
-  ├─ 不支持的比较 → 在加载检索模型前拒绝
-  └─ 岗位检索 → 词法、向量或混合检索 → 可选重排 → Top-K
-       ├─ 三项比较 → 逐岗核对证据与限定 → 分组和职责摘引
-       └─ 普通问答 → 摘录或模型回答 → 引用检查与拒答
-```
-
 ## 代码位置
 
 主要源码位于 `projects/research_assistant/`：
 
 | 入口 | 用途 |
 |---|---|
-| `personal_live_web.py` | 启动最新的本地真实网页链路 |
+| `personal_live_web.py` | 启动本版本的本地网页链路 |
 | `personal_live_cli.py` | 在终端中连续提问，复用已加载模型 |
 | `run_live_web_scenarios.py` | 显式付费确认后的受控真实场景验收 |
 | `cli.py` | 词法、向量、混合和重排策略的通用命令行 |
 | `service_factory.py` | 装配检索、重排、生成和市场统计服务 |
 | `grounded_service.py` | Grounded 生成、引用合同、拒答和截断处理 |
 | `condition_comparison.py` | 三条件有限语法、来源绑定、分组与职责摘引 |
-| `requirement_parser.py` | 条件项、限定/主体作用域、列表回指及查询残余检查 |
+| `job_intent.py` | 追问、任务、条件与限制识别 |
+| `requirement_parser.py` | 证据词项、限定、主体作用域和清单回指 |
 | `condition_evaluation.py` | 冻结挑战集评测，分别报告精确符合、弃权与误升级 |
 | `rag_evaluation.py` | 回答、引用与拒答评测 |
 | `backend_api.py`、`job_backend/` | 版本快照、保存评估、幂等与复查冲突 |
