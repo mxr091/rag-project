@@ -7,8 +7,8 @@
       "bytes": 8
     },
     ".github/workflows/quality.yml": {
-      "sha256": "1384afe307ac2c47b2b4fa58051f689cd300fd94a774a51c6779fc63ce4c03fe",
-      "bytes": 2352
+      "sha256": "e8edbd2e987a8805614b7e66c55067e2baff6e1120316c00c15793168f277e15",
+      "bytes": 2449
     },
     ".gitignore": {
       "sha256": "4755e3a51ae4fa3e75ea816f91a3a48a4dd78fbf3b0f7c86be140cd59a90fa4f",
